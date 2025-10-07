@@ -177,8 +177,8 @@ This project demonstrates fundamental web development skills, including layout d
               <div className="grid md:grid-cols-2 gap-10 items-center">
                 {/* Left Side */}
                 <div>
-                  <h2 className="text-7xl font-extrabold text-gray-600/20 select-none">{project.id}</h2>
-                  <h2 className="text-3xl md:text-4xl font-bold mt-2">{project.title}</h2>
+                 <h2 className="text-5xl md:text-7xl font-extrabold text-gray-600/20 select-none">{project.id}</h2>
+                 <h2 className="text-3xl md:text-4xl font-bold mt-2">{project.title}</h2>
                   <p className={`text-gray-300 mt-4 text-lg leading-relaxed ${!isExpanded ? "line-clamp-3" : ""}`}>
                     {project.desc}
                   </p>
@@ -192,7 +192,7 @@ This project demonstrates fundamental web development skills, including layout d
                   )}
 
                   {/* Tech Stack */}
-                  <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 mt-6">
+                 <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 mt-6">
                     {project.tech.map((tech: string, idx: number) => (
                       <div
                         key={idx}
@@ -226,18 +226,21 @@ This project demonstrates fundamental web development skills, including layout d
 
                 {/* Right Side */}
                 <div className="relative flex justify-center">
-                  <div className="group relative w-[500px] h-[350px] rounded-3xl overflow-hidden shadow-2xl">
-                    <Image
-                      src={project.img}
-                      alt={project.title}
-                      fill
-                      className="object-cover group-hover:scale-105 transition-transform duration-700"
-                    />
+                 <div className="group relative w-full h-64 sm:h-80 md:h-96 rounded-3xl overflow-hidden shadow-2xl">
+  <Image
+    src={project.img}
+    alt={project.title}
+    fill
+    className="object-cover group-hover:scale-105 transition-transform duration-700"
+  />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-black/20 to-transparent"></div>
-                  </div>
+
+</div>
+                   
+                  
 
                   {/* Navigation arrows */}
-                  <button className="prev-btn absolute left-3 top-1/2 -translate-y-1/2 bg-black/40 hover:bg-black/70 p-3 rounded-full transition">
+                  <button className="prev-btn absolute left-3 top-1/2 -translate-y-1/2 bg-black/40 hover:bg-black/70 p-3 sm:p-3 rounded-full transition">
                     <ChevronLeft className="w-6 h-6 text-white" />
                   </button>
                   <button className="next-btn absolute right-3 top-1/2 -translate-y-1/2 bg-black/40 hover:bg-black/70 p-3 rounded-full transition">
