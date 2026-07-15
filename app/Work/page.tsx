@@ -16,6 +16,62 @@ export default function ProjectsSlider() {
       const projects = [
   {
   id: "01",
+  title: "HR Recruitment & Customer Feedback Platform",
+  desc: `A **live, production HR ecosystem** spanning three integrated platforms — a public careers website, a full HR dashboard, and a React Native mobile app — built end-to-end to manage recruitment and restaurant customer feedback in one place.
+
+- **Public Careers Site**: Open job listings with online applications, plus general CV submissions for candidates without a specific position in mind. Includes a company Q&A/FAQ section fed directly by the HR dashboard, and a contact form so visitors can reach HR directly.
+
+- **Automated Email Notifications**: Every application, general CV, and contact message triggers an automated email to HR and the reviewing manager, keeping the hiring pipeline moving without manual follow-up.
+
+- **CV Tracking Portal**: Candidates look up their application status anytime using their email and phone number, and can see exactly which hiring stage they're in as HR moves them through the pipeline.
+
+- **HR Dashboard**: Manage job postings and incoming CVs, advance candidates through custom hiring stages, reply to visitor contact messages with read/answered status tracking, and answer submitted questions with the option to publish selected Q&A live on the public site.
+
+- **Restaurant Feedback Module (QR-Based)**: HR creates a profile for each restaurant and generates a unique QR code for in-store display. Customers scan it to complete a feedback survey on the spot — no app download required.
+
+- **Analytics & Reporting**: Real-time dashboards for CV pipeline health, contact/response activity, and restaurant feedback trends, all with exportable PDF reports for stakeholders.
+
+- **Enterprise-Grade Security**: JWT-based authentication and role-based access control protect the HR dashboard and candidate data throughout.
+
+This project reflects real production use — it's live, currently in active use by HR to run recruitment and gather customer feedback end-to-end.`,
+  tech: ["Next.js", "TypeScript", "Node.js", "Express.js", "MongoDB", "React Native", "Vercel", "Railway", "TailwindCSS", "JWT Authentication", "Email Automation", "QR Code Generation"],
+  img: "/HR .png",
+ links: [
+      { url: "https://restaurant-feedback-dashboard.vercel.app/", label: "Live Demo", icon: "external" },
+      { url: "https://github.com/Gesille/restaurant-feedback-dashboard", label: "GitHub(web Development)", icon: "external" },
+      { url: "https://github.com/Gesille/restaurant-feedback-frontend", label: "Github(Mobile Appliaction)", icon:<Smartphone className="w-4 h-4" />},
+      { url: "https://github.com/Gesille/Customer-Services-backend", label: "Github(Backend)", icon:<Smartphone className="w-4 h-4" />},
+
+    ],
+},
+{
+  id: "02",
+  title: "Integrated Retail System — E-Commerce, Admin Dashboard & POS",
+  desc: `A **live, production retail system** running at a real business — three interconnected interfaces (storefront, admin dashboard, and cashier POS) sharing a single real-time data layer synced with Odoo ERP. As sole developer, I owned the architecture, integration, and delivery of the full system.
+
+- **Storefront (E-Commerce)**: Customer-facing shop for 500+ products, synced in real time with inventory and pricing from Odoo ERP, with Stripe-powered checkout.
+
+- **Custom Odoo Sync Layer**: A purpose-built synchronization layer keeps the storefront, admin dashboard, and POS consistent in real time without data conflicts, so stock levels and orders are always accurate across every channel.
+
+- **Cashier POS**: Full in-store cashier workflows including shift opening/closing, drawer reconciliation, barcode scanning, receipt printing, and returns handling.
+
+- **Admin Dashboard**: Live sales analytics, revenue trends, and stock-level alerts across 500+ products, with automated low-inventory reports so restocking decisions happen before shelves run empty.
+
+- **Automation**: Automated transactional emails and invoice generation reduce manual admin work on every order.
+
+- **Enterprise-Grade Security**: JWT authentication with role-based access control separates cashier, admin, and customer-facing permissions.
+
+This system has been live and running day-to-day retail operations for a real business, handling e-commerce, POS, and inventory as one connected platform.`,
+  tech: ["Next.js", "TypeScript", "Node.js", "Express.js", "MongoDB", "Odoo API", "TailwindCSS", "JWT Authentication","Vercel","Railway", "Stripe", "Redis"],
+  img: "/store.png",
+ links: [
+      { url: "https://e-commerce-store-full-stack-oear.vercel.app/", label: "Live Demo", icon: "external" },
+      { url: "https://github.com/Gesille/E-Commerce-Store-full-stack", label: "GitHub(Full Stack)", icon: "external" },
+
+    ],
+},
+  {
+  id: "03",
   title: "AI-Powered Smart Education & Immersive AR Learning Ecosystem",
   desc: `A cutting-edge, enterprise-grade Web & Mobile platform designed to revolutionize modern digital education by seamlessly integrating **Artificial Intelligence, Augmented Reality, and advanced analytics**. Built for scalability, security, and immersion, this ecosystem empowers students, educators, and administrators with intelligent, interactive, and adaptive learning experiences.
 
@@ -45,7 +101,7 @@ This all-in-one Smart Education Ecosystem sets a **global benchmark**, bridging 
     ],
 },
 {
-  id: "02",
+  id: "04",
   title: "AI-Powered Professional Image Editing & Coloring Platform",
   desc: `A state-of-the-art, web-based image editing platform designed for professionals and creative enthusiasts. Leveraging **Artificial Intelligence**, this platform goes beyond traditional editors by providing AI-assisted coloring, layer-based editing, and advanced graphic manipulation. It combines industry-standard editing features with intelligent automation to enhance productivity and creativity.
 
@@ -72,7 +128,31 @@ This platform combines **creative freedom, intelligent automation, and enterpris
     ],
 },
 {
-  id: "03",
+  id: "05",
+  title: "Enterprise Maintenance Management Web App",
+  desc: `An in-progress enterprise web application built to eliminate paperwork and delays in industrial maintenance workflows, replacing manual request forms with an instant QR-based system.
+
+- **Unique QR Code Per Machine**: Every machine gets its own QR code. Employees scan it on-site to instantly submit a pre-filled maintenance request — no manual data entry, no missing machine details.
+
+- **Work Order Lifecycle Tracking**: Requests move through a clear pipeline — open → in-progress → resolved — so nothing falls through the cracks and managers always know the status of every request.
+
+- **Procurement Module**: Tracks parts and materials needed for repairs alongside the work order, connecting maintenance needs directly to purchasing.
+
+- **Analytics Dashboards**: Visibility into request volume, resolution times, and recurring machine issues, helping teams spot patterns before they become bigger problems.
+
+- **Invoice Generation**: Automatically generates invoices tied to completed work orders and procurement, closing the loop from request to billing.
+
+- **Security**: JWT-based authentication keeps machine data and work orders restricted to authorized staff.
+
+Currently in active development, this project applies the same QR-based, real-time philosophy from the HR restaurant feedback module to industrial maintenance operations.`,
+  tech: ["Next.js", "Node.js", "Type Script","MongoDB", "QR Code Generation", "TailwindCSS", "Vercel","Railway","JWT Authentication"],
+  img: "/maintenance-app.png",
+  links: [
+      { url: "https://github.com/Gesille", label: "GitHub", icon: "github" },
+    ],
+},
+{
+  id: "06",
   title: "Java-Based Student Examination System",
   desc: `A practical Java desktop application with a graphical user interface (GUI) for managing student exams, backed by SQL Server. The system provides a clear and user-friendly interface for both administrators and students.
 
@@ -91,7 +171,7 @@ This project showcases a maintainable exam management system built with Java and
     ],
 },
 {
-  id: "04",
+  id: "07",
   title: "ASP.NET Core MVC BookStore Management System",
   desc: `A full-featured web application for managing a bookstore, built with ASP.NET Core MVC and Entity Framework. The system follows a clean MVC architecture, separating concerns between Models, Views, and Controllers, and provides a user-friendly interface for CRUD operations on books and authors.
 
@@ -116,7 +196,7 @@ This project demonstrates strong understanding of ASP.NET Core MVC, database man
     ],
 },
 {
-  id: "05",
+  id: "08",
   title: "Simple Coffee Shop Web Page",
   desc: `A basic web page for a coffee shop, built using HTML, CSS, and JavaScript. The page showcases a clean and responsive design, allowing users to view menu items and interact with simple features.
 
@@ -135,7 +215,7 @@ This project demonstrates fundamental web development skills, including layout d
     ],
 },
 {
-  id: "06",
+  id: "09",
   title: "Photo Editor UI/UX Design",
   desc: `A professional and user-centered photo editor interface designed entirely in Figma. This project emphasizes intuitive interactions, visual hierarchy, and a seamless editing experience.
 
@@ -162,7 +242,7 @@ This project demonstrates fundamental web development skills, including layout d
         loop
         effect="fade"
         fadeEffect={{ crossFade: true }}
-        speed={800} // سرعة التحريك عند الضغط على الأسهم
+        speed={800} 
         navigation={{
           nextEl: ".next-btn",
           prevEl: ".prev-btn",

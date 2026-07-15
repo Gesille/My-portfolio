@@ -2,7 +2,7 @@
 "use client";
 import { useState, useEffect, JSX } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Briefcase, Code, GraduationCap, UserCircle } from "lucide-react";
+import { Briefcase, Code, GraduationCap, UserCircle, Smartphone } from "lucide-react";
 import {
   SiNextdotjs,
   SiNodedotjs,
@@ -22,13 +22,17 @@ import {
   SiExpress,
   SiRedis,
   SiRedux,
-  SiGithub
+  SiGithub,
+  SiVercel,
+  SiStripe,
+  SiOdoo
 } from "react-icons/si";
 
 // Interfaces
 interface ExperienceItem {
   year: string;
   title: string;
+  org: string;
   desc: string;
   icon: string;
 }
@@ -79,40 +83,39 @@ const tabs: TabType[] = [
     bg: "from-blue-900/70 via-blue-800 to-black",
     content: [
       {
-        year: "2020-2021",
-        title: "Full-Stack Web Development Bootcamp",
-        desc: "Mastered HTML, CSS, JavaScript, React, Node.js, and database integration while building real-world projects. Also designed UI/UX elements for interactive user interfaces.",
-        icon: "📚"
-      },
-      {
-        year: "2021-2022",
-        title: "Front-End Developer Internship",
-        desc: "Designed and implemented interactive UIs for high-traffic web applications, improving user experience and performance. Collaborated on UI/UX enhancements for enterprise clients.",
+        year: "2021 – 2022",
+        title: "Front-End Developer Intern",
+        org: "Software Company",
+        desc: "Built responsive UIs for enterprise applications using React and JavaScript. Improved page load performance and UX consistency across production codebases.",
         icon: "💻"
       },
       {
-        year: "2022-2023",
-        title: "Freelance Full-Stack & E-commerce Projects",
-        desc: "Led development of large-scale web platforms, integrating REST APIs, cloud services, and responsive design. Crafted modern UI/UX designs for e-commerce and enterprise platforms.",
+        year: "2022 – 2023",
+        title: "Full-Stack Developer",
+        org: "Freelance",
+        desc: "Architected and delivered scalable full-stack platforms with REST APIs, JWT auth, and cloud deployment. Integrated Odoo ERP across a complete retail system, syncing e-commerce, POS, and inventory in real time.",
         icon: "🌐"
       },
       {
-        year: "2023-2024",
-        title: "Flutter & AI/ML Mobile Applications",
-        desc: "Developed advanced mobile applications using Flutter with AI/ML features, including predictive analytics and intelligent automation. Designed intuitive UI/UX for enhanced usability.",
+        year: "2023 – 2024",
+        title: "Flutter & AI/ML Mobile Developer",
+        org: "Freelance / Personal Projects",
+        desc: "Designed and shipped AI/ML-integrated mobile apps using Flutter with GetX and BLoC architecture, embedding TensorFlow/PyTorch models for real-time predictive features.",
         icon: "🤖"
       },
       {
-        year: "2024-2025",
-        title: "Graduation & Open-Source Contributions",
-        desc: "Published open-source projects, optimized large-scale codebases, and showcased portfolio demonstrating cutting-edge technologies and polished UI/UX designs.",
-        icon: "🎓"
+        year: "2025",
+        title: "Independent Projects & Open-Source Development",
+        org: "Self-Directed",
+        desc: "Published and optimized production-level projects on GitHub, including a full retail system, an HR recruitment platform, and AI-powered applications, while completing a B.Sc. in Information Engineering.",
+        icon: "🚀"
       },
       {
-        year: "2025",
-        title: "Private Tutoring & Academic Projects",
-        desc: "Provided private lessons in computer science and web development for multiple students. Designed and delivered interactive PowerPoint projects and presentations, enhancing learning outcomes and demonstrating technical concepts effectively.",
-        icon: "📖"
+        year: "2026 – Present",
+        title: "IT Support Specialist",
+        org: "Next International",
+        desc: "Resolving 30+ IT support requests weekly across software, hardware, and network issues. Reduced repeat support requests by an estimated 40% through permanent fixes and staff training.",
+        icon: "🛠️"
       }
     ]
   },
@@ -124,24 +127,28 @@ const tabs: TabType[] = [
     content: [
       { name: "Next.js", icon: <SiNextdotjs className="text-white" /> },
       { name: "Node.js", icon: <SiNodedotjs className="text-green-400" /> },
+      { name: "Express.js", icon: <SiExpress className="text-white" /> },
       { name: "MongoDB", icon: <SiMongodb className="text-green-600" /> },
-      { name: "AWS", icon: <SiAwsamplify className="text-orange-400" /> },
-      { name: "Docker", icon: <SiDocker className="text-blue-400" /> },
+      { name: "SQL Server", icon: <SiHtml5 className="text-blue-400" /> },
+      { name: "Redis", icon: <SiRedis className="text-red-400" /> },
       { name: "TypeScript", icon: <SiTypescript className="text-blue-600" /> },
+      { name: "JavaScript", icon: <SiJavascript className="text-yellow-400" /> },
       { name: "HTML", icon: <SiHtml5 className="text-orange-500" /> },
       { name: "CSS", icon: <SiCss3 className="text-blue-500" /> },
-      { name: "JavaScript", icon: <SiJavascript className="text-yellow-400" /> },
       { name: "React.js", icon: <SiReact className="text-cyan-400" /> },
       { name: "Bootstrap", icon: <SiBootstrap className="text-purple-400" /> },
       { name: "Tailwind CSS", icon: <SiTailwindcss className="text-blue-400" /> },
       { name: "Flutter", icon: <SiFlutter className="text-blue-500" /> },
       { name: "Dart", icon: <SiDart className="text-blue-600" /> },
-      { name: "Flutter State Management (Get, BLoC)", icon: <SiFlutter className="text-blue-400" /> },
-      { name: "SQL Server", icon: <SiHtml5 className="text-blue-400" /> },
-      { name: "Figma", icon: <SiFigma className="text-pink-400" /> },
-      { name: "Express.js", icon: <SiExpress className="text-white" /> },
-      { name: "Redis", icon: <SiRedis className="text-red-400" /> },
+      { name: "Flutter State (GetX, BLoC)", icon: <SiFlutter className="text-blue-400" /> },
+      { name: "React Native", icon: <Smartphone className="text-cyan-300" /> },
+      { name: "AWS", icon: <SiAwsamplify className="text-orange-400" /> },
+      { name: "Vercel", icon: <SiVercel className="text-white" /> },
+      { name: "Docker", icon: <SiDocker className="text-blue-400" /> },
       { name: "Redux / Zustand / React Query", icon: <SiRedux className="text-purple-500" /> },
+      { name: "Odoo ERP API", icon: <SiOdoo className="text-purple-400" /> },
+      { name: "Stripe / Payments", icon: <SiStripe className="text-indigo-400" /> },
+      { name: "Figma", icon: <SiFigma className="text-pink-400" /> },
       { name: "UI/UX Design", icon: <SiFigma className="text-yellow-400" /> },
       { name: "Git & GitHub", icon: <SiGithub className="text-white" /> }
     ]
@@ -152,12 +159,11 @@ const tabs: TabType[] = [
     icon: GraduationCap,
     bg: "from-green-900/70 via-green-800 to-black",
     content: [
-      { degree: "Information Technology", year: "2020-2025", school: "AL Hawash Private University", icon: "🎓" },
-      { degree: "Flutter Mobile Development Bootcamp", year: "2022", school: "Online (Darrebni)", icon: "📱" },
-      { degree: "AI & Machine Learning Essentials", year: "2023", school: "Coursera / Online", icon: "🤖" },
-      { degree: "Cloud DevOps & Deployment", year: "2024", school: "Udemy / Online", icon: "☁️" },
-      { degree: "UI/UX Design Fundamentals", year: "2025", school: "Workshops + Self-learning", icon: "🎨" },
-      { degree: "English Language Course (Intermediate - Advanced)", year: "2024 - 2025", school: "Online Institute", icon: "🌍" }
+      { degree: "B.Sc. in Information Engineering", year: "2020 – 2025", school: "Al-Hawash Private University", icon: "🎓" },
+      { degree: "AI & Machine Learning Essentials", year: "2023", school: "Coursera", icon: "🤖" },
+      { degree: "Flutter Mobile Development Bootcamp", year: "2024", school: "Darrebni", icon: "📱" },
+      { degree: "Cloud DevOps & Deployment", year: "2024", school: "Udemy", icon: "☁️" },
+      { degree: "UI/UX Design Fundamentals", year: "2025", school: "Workshops", icon: "🎨" }
     ]
   },
   { id: "aboutme",
@@ -166,7 +172,7 @@ const tabs: TabType[] = [
       bg: "from-yellow-900/70 via-yellow-800 to-black", 
       content: {
          title: "Hello! 👋",
-          desc: "I am a Full-Stack Developer and UI/UX enthusiast with extensive experience in building large-scale web and mobile applications. Skilled in Next.js, Node.js, Flutter, and AI/ML integrations, I create scalable, performant, and user-friendly digital solutions. I have led freelance and academic projects, designed intuitive UI/UX experiences, contributed to open-source, and provided private tutoring to aspiring developers. Passionate about innovative technologies, clean code, and delivering high-impact digital products." } }
+          desc: "I am a Software Engineer with hands-on experience building and deploying production-grade web and mobile systems, including a live HR recruitment & customer-feedback platform and a live retail ecosystem with Odoo ERP sync. Skilled in Next.js, Node.js, Flutter, TypeScript, and MongoDB, I create scalable, performant, and user-friendly digital solutions." } }
   
 
 ];
@@ -174,11 +180,27 @@ const tabs: TabType[] = [
 export default function UltraTabsProPlus() {
   const [activeTab, setActiveTab] = useState("experience");
   const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
+  const [particleSeeds, setParticleSeeds] = useState<
+    { baseX: number; baseY: number; size: number; opacity: number }[]
+  >([]);
 
   useEffect(() => {
     const handleMouseMove = (e: MouseEvent) => setMousePos({ x: e.clientX, y: e.clientY });
     window.addEventListener("mousemove", handleMouseMove);
     return () => window.removeEventListener("mousemove", handleMouseMove);
+  }, []);
+
+  // Generate particle randomness only on the client, after mount, so the
+  // server-rendered markup and the client's first render match exactly
+  // (both render zero particles). This avoids a hydration mismatch.
+  useEffect(() => {
+    const seeds = Array.from({ length: 40 }).map(() => ({
+      baseX: Math.random() * 1600 - 800,
+      baseY: Math.random() * 900 - 450,
+      size: Math.random() * 7 + 3,
+      opacity: Math.random() * 0.5,
+    }));
+    setParticleSeeds(seeds);
   }, []);
 
   const activeTabData = tabs.find((t) => t.id === activeTab)!;
@@ -194,13 +216,13 @@ export default function UltraTabsProPlus() {
       />
 
       {/* Particles */}
-      {[...Array(40)].map((_, i) => (
+      {particleSeeds.map((p, i) => (
         <Particle
           key={i}
-          x={Math.random() * 1600 - 800 + mousePos.x / 15}
-          y={Math.random() * 900 - 450 + mousePos.y / 15}
-          size={Math.random() * 7 + 3}
-          color={`rgba(255,255,255,${Math.random() * 0.5})`}
+          x={p.baseX + mousePos.x / 15}
+          y={p.baseY + mousePos.y / 15}
+          size={p.size}
+          color={`rgba(255,255,255,${p.opacity})`}
         />
       ))}
 
@@ -262,6 +284,7 @@ export default function UltraTabsProPlus() {
                   <div className="text-4xl mb-3">{item.icon}</div>
                   <span className="text-blue-400 font-semibold">{item.year}</span>
                   <h3 className="text-2xl font-extrabold text-white mt-2">{item.title}</h3>
+                  <p className="text-gray-400 text-sm font-medium mt-1">{item.org}</p>
                   <p className="text-gray-300 mt-1">{item.desc}</p>
                 </motion.div>
               ))}
@@ -321,11 +344,12 @@ export default function UltraTabsProPlus() {
         />
       </div>
       <h3 className="text-3xl font-extrabold text-[#FDF6E3] mb-2">Giselle Georges</h3>
-      <p className="text-gray-400 font-medium mb-4 text-center">Full-Stack Developer & UI/UX Enthusiast & Mobile App</p>
+      <p className="text-gray-400 font-medium mb-4 text-center">Software Engineer | Full-Stack & Mobile Developer</p>
 
       <div className="mt-6 space-y-3 w-full px-4 text-left text-gray-300">
-        <p><span className="font-semibold text-[#D4AF37]">Phone:</span> +1(268)7785517</p>
-        <p><span className="font-semibold text-[#D4AF37]">Email:</span> gezelgeorges@example.com</p>
+        <p><span className="font-semibold text-[#D4AF37]">Phone:</span> +1 (268) 778-5517</p>
+        <p><span className="font-semibold text-[#D4AF37]">Email:</span> gezelgeorges@gmail.com</p>
+        <p><span className="font-semibold text-[#D4AF37]">Location:</span> St. John&apos;s, Antigua and Barbuda</p>
         <p><span className="font-semibold text-[#D4AF37]">Freelance:</span> Available</p>
       </div>
     </div>
@@ -334,17 +358,17 @@ export default function UltraTabsProPlus() {
     <div className="lg:w-2/3 flex flex-col gap-6">
       <h3 className="text-4xl font-extrabold text-[#FDF6E3]">About Me</h3>
       <p className="text-gray-300 leading-relaxed text-lg">
-        Hello! I’m <span className="text-[#FDF6E3] font-semibold">Giselle Georges</span>, a passionate Full-Stack Developer and UI/UX designer. I craft modern, scalable web and mobile applications with clean code and intuitive interfaces.
+        Hello! I’m <span className="text-[#FDF6E3] font-semibold">Giselle Georges</span>, a Software Engineer with hands-on experience building and deploying production-grade web and mobile systems.
       </p>
       <p className="text-gray-300 leading-relaxed text-lg">
-        Experienced in <span className="text-[#D4AF37] font-medium">Next.js, Node.js, Flutter, AI/ML</span>, I’ve led freelance & academic projects, contributed to open-source, and delivered high-impact digital solutions. Passionate about <span className="text-[#FF69B4] font-semibold">innovation</span> and <span className="text-[#FF7F50] font-semibold">creative UI/UX</span>.
+        Experienced in <span className="text-[#D4AF37] font-medium">Next.js, Node.js, Flutter, TypeScript, MongoDB, and AI/ML</span>, I&apos;ve shipped a live HR recruitment & customer-feedback platform and a live retail ecosystem with Odoo ERP sync, led freelance & academic projects, contributed to open-source, and delivered high-impact digital solutions. Passionate about <span className="text-[#FF69B4] font-semibold">innovation</span> and <span className="text-[#FF7F50] font-semibold">creative UI/UX</span>.
       </p>
 
       {/* Quick Info Cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-5 mt-6 text-white">
         {[
-          { title: "Experience", value: "1 Years", color: "rgba(212,175,55,0.7)" },
-          { title: "Languages", value: "English, Arabic", color: "rgba(255,127,80,0.7)" },
+          { title: "Experience", value: "5+ Years", color: "rgba(212,175,55,0.7)" },
+          { title: "Languages", value: "Arabic (Native), English", color: "rgba(255,127,80,0.7)" },
           { title: "Nationality", value: "Antiguan and Barbudan", color: "rgba(212,175,55,0.7)" },
           { title: "Freelance", value: "Available For Projects", color: "rgba(255,105,180,0.7)" },
         ].map((card, index) => (
@@ -366,9 +390,10 @@ export default function UltraTabsProPlus() {
         <h4 className="text-xl font-bold text-[#FDF6E3] mb-3">Highlights</h4>
         <ul className="relative border-l-2 border-[#D4AF37]/50 ml-4 space-y-4 text-gray-300">
           {[
-            { text: "Built advanced web & mobile apps with React, Next.js, Flutter", color: "#D4AF37" },
-            { text: "Contributed to open-source projects & academic collaborations", color: "#FF7F50" },
-            { text: "Designed intuitive UI/UX with Figma and Tailwind CSS", color: "#FF69B4" },
+            { text: "Built and shipped a live HR recruitment & customer-feedback platform (web, dashboard, mobile with QR-based restaurant surveys)", color: "#D4AF37" },
+            { text: "Sole developer of a live retail ecosystem — e-commerce, POS, and admin dashboard synced with Odoo ERP for 500+ products", color: "#FF7F50" },
+            { text: "Built advanced web & mobile apps with React, Next.js, Flutter, and AI/ML integrations", color: "#FF69B4" },
+            { text: "Designed intuitive UI/UX with Figma and Tailwind CSS, and contributed to open-source projects", color: "#00CFFF" },
           ].map((item, index) => (
             <li
               key={index}
