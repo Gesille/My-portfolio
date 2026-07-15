@@ -1,8 +1,10 @@
+/* eslint-disable react/jsx-no-undef */
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 import { useState, useEffect, JSX } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Briefcase, Code, GraduationCap, UserCircle, Smartphone } from "lucide-react";
+import Image from "next/image";
 import {
   SiNextdotjs,
   SiNodedotjs,
@@ -336,13 +338,15 @@ export default function UltraTabsProPlus() {
   <div className="relative bg-black rounded-3xl p-12 max-w-6xl mx-auto shadow-[0_0_60px_rgba(0,0,0,0.8)] flex flex-col lg:flex-row gap-12 overflow-hidden">
     {/* Sidebar */}
     <div className="lg:w-1/3 flex flex-col items-center text-center">
-      <div className="w-44 h-44 rounded-full overflow-hidden border-2 border-[#D4AF37] mb-6 shadow-xl transform transition-transform duration-500 hover:scale-105 hover:shadow-[0_0_60px_rgba(212,175,55,0.8)]">
-        <img
-          src={(activeTabData.content as any).photo || "/photo_2025-10-02_16-11-03.jpg"}
-          alt="Giselle Georges"
-          className="w-full h-full object-cover"
-        />
-      </div>
+     <div className="relative w-44 h-44 rounded-full overflow-hidden border-2 border-[#D4AF37] mb-6 shadow-xl transform transition-transform duration-500 hover:scale-105 hover:shadow-[0_0_60px_rgba(212,175,55,0.8)]">
+  <Image
+    src={(activeTabData.content as any).photo || "/photo_2025-10-02_16-11-03.jpg"}
+    alt="Giselle Georges"
+    fill
+    className="object-cover"
+    sizes="176px"
+  />
+</div>
       <h3 className="text-3xl font-extrabold text-[#FDF6E3] mb-2">Giselle Georges</h3>
       <p className="text-gray-400 font-medium mb-4 text-center">Software Engineer | Full-Stack & Mobile Developer</p>
 
