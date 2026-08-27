@@ -148,7 +148,7 @@ This platform combines **creative freedom, intelligent automation, and enterpris
 
 Currently in active development, this project applies the same QR-based, real-time philosophy from the HR restaurant feedback module to industrial maintenance operations.`,
       tech: ["Next.js", "Node.js", "Type Script", "MongoDB", "QR Code Generation", "TailwindCSS", "Vercel", "Railway", "JWT Authentication"],
-      images: ["/1.png","2.png", "/3.png", "/4.png", "/5.png", "/6.png", "/7.png", "/8.png", "/9.png", "/10.jpeg", "/11.jpeg", "/12.jpeg", "/13.jpeg", "/14.jpeg", "/15.jpeg", "/16.jpeg", "/17.jpeg", "/18.jpeg", "/19.jpeg", "/20.jpeg", "/21.jpeg", "/22.jpeg", "/23.jpeg", "/24.jpeg", "/25.jpeg", "/26.jpeg"],
+      images: ["/26.png","/2.png", "/3.png", "/4.png", "/5.png", "/6.png", "/7.png", "/8.png", "/9.png", "/10.jpeg", "/11.jpeg", "/12.jpeg", "/13.jpeg", "/14.jpeg", "/15.jpeg", "/16.jpeg", "/17.jpeg", "/18.jpeg", "/19.jpeg", "/20.jpeg", "/21.jpeg", "/22.jpeg", "/23.jpeg", "/24.jpeg", "/25.jpeg", "/1.jpeg"],
       links: [
         { url: "https://github.com/Gesille", label: "GitHub", icon: "github" },
       ],
