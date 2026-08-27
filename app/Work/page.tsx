@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 import "swiper/css";
 import "swiper/css/navigation";
 import "swiper/css/effect-fade";
-import { ChevronLeft, ChevronRight, Smartphone, Maximize2, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, Smartphone} from "lucide-react";
 import { FaGithub, FaImage } from "react-icons/fa";
 import { FiExternalLink } from "react-icons/fi";
 
