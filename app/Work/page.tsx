@@ -1,7 +1,7 @@
 'use client'
 import { Swiper, SwiperSlide } from "swiper/react";
 import { Navigation, EffectFade } from "swiper/modules";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import "swiper/css";
 import "swiper/css/navigation";
 import "swiper/css/effect-fade";
@@ -11,12 +11,14 @@ import { FiExternalLink } from "react-icons/fi";
 import { projects } from "@/Data/page";
 
 type Orientation = "portrait" | "landscape";
+type GalleryFilter = "all" | "portrait" | "landscape";
 
 export default function ProjectsSlider() {
   const [expanded, setExpanded] = useState<string | null>(null);
   const [activeImage, setActiveImage] = useState<Record<string, number>>({});
   const [lightbox, setLightbox] = useState<{ projectId: string; index: number } | null>(null);
   const [orientations, setOrientations] = useState<Record<string, Orientation>>({});
+  const [galleryFilter, setGalleryFilter] = useState<Record<string, GalleryFilter>>({});
 
   // Detect real aspect ratio once each image loads, so we know whether
   // to frame it like a phone or a browser window.
@@ -32,7 +34,7 @@ export default function ProjectsSlider() {
     const idx = activeImage[projectId] ?? 0;
     return idx < total ? idx : 0;
   };
-const [galleryFilter, setGalleryFilter] = useState<Record<string, "all" | "portrait" | "landscape">>({});
+
   const activeProject = lightbox ? projects.find((p) => p.id === lightbox.projectId) : null;
   const closeLightbox = () => setLightbox(null);
 
@@ -174,91 +176,15 @@ const [galleryFilter, setGalleryFilter] = useState<Record<string, "all" | "portr
                 </div>
               </div>
 
-             {/* Full-width Project Gallery */}
-<div className="mt-12">
-  <div className="flex flex-wrap items-center gap-4 mb-5">
-    <span className="text-[10px] font-semibold uppercase tracking-[0.28em] text-white/40">
-      Gallery
-    </span>
-    <span className="h-px flex-1 bg-gradient-to-r from-white/15 to-transparent" />
-
-    {project.images.length > 1 && (
-      <div className="flex items-center gap-1 p-1 rounded-full bg-gray-900/70 border border-white/10">
-        {(["all", "landscape", "portrait"] as const).map((f) => {
-          const isActive = (galleryFilter[project.id] ?? "all") === f;
-          return (
-            <button
-              key={f}
-              onClick={() => setGalleryFilter((prev) => ({ ...prev, [project.id]: f }))}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[10px] font-semibold uppercase tracking-widest transition-all duration-300 ${
-                isActive
-                  ? "bg-gradient-to-r from-purple-600 to-pink-500 text-white shadow-md"
-                  : "text-white/40 hover:text-white/70"
-              }`}
-            >
-              {f === "landscape" && <Globe className="w-3 h-3" />}
-              {f === "portrait" && <Smartphone className="w-3 h-3" />}
-              {f === "all" ? "All" : f === "landscape" ? "Web" : "Mobile"}
-            </button>
-          );
-        })}
-      </div>
-    )}
-
-    <span className="text-[10px] font-semibold uppercase tracking-[0.24em] text-white/30">
-      {String(project.images.length).padStart(2, "0")} {project.images.length === 1 ? "image" : "images"}
-    </span>
-  </div>
-
-  <div className="columns-2 sm:columns-3 md:columns-4 gap-4">
-    {project.images.map((src, i) => {
-      const orientation = orientations[src] ?? "landscape";
-      const filter = galleryFilter[project.id] ?? "all";
-      if (filter !== "all" && orientations[src] && orientation !== filter) return null;
-
-      return (
-        <button
-          key={src + i}
-          onClick={() => setLightbox({ projectId: project.id, index: i })}
-          aria-label={`Open screenshot ${i + 1} of ${project.images.length} for ${project.title}`}
-          className="group relative block w-full mb-4 break-inside-avoid rounded-xl overflow-hidden border border-white/10 bg-gray-900/60 shadow-md shadow-black/30 transition-all duration-300 hover:border-pink-500/50 hover:shadow-lg hover:shadow-pink-500/10 hover:-translate-y-1"
-        >
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={src}
-            alt={`${project.title} — screenshot ${i + 1}`}
-            loading="lazy"
-            onLoad={(e) =>
-              registerOrientation(src, e.currentTarget.naturalWidth, e.currentTarget.naturalHeight)
-            }
-            className="w-full h-auto block object-contain bg-gray-950 transition-transform duration-500 group-hover:scale-[1.04]"
-          />
-
-          {/* Always-on subtle vignette for depth */}
-          <div className="absolute inset-0 bg-gradient-to-t from-black/30 via-transparent to-transparent pointer-events-none" />
-
-          {/* Hover overlay */}
-          <div className="absolute inset-0 flex items-center justify-center bg-black/0 group-hover:bg-black/50 transition-colors duration-300">
-            <div className="flex items-center gap-2 px-3 py-2 rounded-full bg-white/10 backdrop-blur-sm border border-white/20 opacity-0 scale-90 group-hover:opacity-100 group-hover:scale-100 transition-all duration-300">
-              <Maximize2 className="w-3.5 h-3.5 text-white" />
-              <span className="text-[10px] font-semibold uppercase tracking-widest text-white">View</span>
-            </div>
-          </div>
-
-          {/* Platform badge, top-left */}
-          <span className="absolute top-2 left-2 z-10 flex items-center gap-1 px-2 py-0.5 rounded-full bg-black/50 backdrop-blur-sm border border-white/10 text-[9px] font-semibold uppercase tracking-widest text-white/70">
-            {orientation === "portrait" ? <Smartphone className="w-2.5 h-2.5" /> : <Globe className="w-2.5 h-2.5" />}
-          </span>
-
-          {/* Index, bottom-right */}
-          <span className="absolute bottom-2 right-2 z-10 text-[10px] font-semibold tracking-widest text-white/0 group-hover:text-white/80 transition-colors duration-300">
-            {String(i + 1).padStart(2, "0")}
-          </span>
-        </button>
-      );
-    })}
-  </div>
-</div>
+              {/* Full gallery */}
+              <ProjectGallery
+                project={project}
+                orientations={orientations}
+                registerOrientation={registerOrientation}
+                filter={galleryFilter[project.id] ?? "all"}
+                setFilter={(f) => setGalleryFilter((prev) => ({ ...prev, [project.id]: f }))}
+                onOpen={(index) => setLightbox({ projectId: project.id, index })}
+              />
             </SwiperSlide>
           );
         })}
@@ -333,6 +259,137 @@ const [galleryFilter, setGalleryFilter] = useState<Record<string, "all" | "portr
           </div>
         );
       })()}
+    </div>
+  );
+}
+
+/* ---------- Gallery ---------- */
+
+function ProjectGallery({
+  project,
+  orientations,
+  registerOrientation,
+  filter,
+  setFilter,
+  onOpen,
+}: {
+  project: { id: string; title: string; images: string[] };
+  orientations: Record<string, Orientation>;
+  registerOrientation: (src: string, w: number, h: number) => void;
+  filter: GalleryFilter;
+  setFilter: (f: GalleryFilter) => void;
+  onOpen: (index: number) => void;
+}) {
+  const counts = useMemo(() => {
+    let web = 0;
+    let mobile = 0;
+    project.images.forEach((src) => {
+      const o = orientations[src];
+      if (o === "portrait") mobile += 1;
+      else if (o === "landscape") web += 1;
+    });
+    return { web, mobile };
+  }, [project.images, orientations]);
+
+  const visible = project.images
+    .map((src, i) => ({ src, i }))
+    .filter(({ src }) => {
+      if (filter === "all") return true;
+      return orientations[src] === filter;
+    });
+
+  const filters: { key: GalleryFilter; label: string; count: number }[] = [
+    { key: "all", label: "All", count: project.images.length },
+    { key: "landscape", label: "Web", count: counts.web },
+    { key: "portrait", label: "Mobile", count: counts.mobile },
+  ];
+
+  return (
+    <div className="mt-14">
+      <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
+        <div className="flex items-center gap-4">
+          <span className="text-[10px] font-semibold uppercase tracking-[0.28em] text-white/40">
+            Gallery
+          </span>
+          <span className="hidden sm:block h-px w-16 bg-gradient-to-r from-white/15 to-transparent" />
+        </div>
+
+        {project.images.length > 1 && (
+          <div className="flex items-center gap-1.5 p-1 rounded-full bg-gray-900/70 border border-white/10">
+            {filters
+              .filter((f) => f.key === "all" || f.count > 0)
+              .map((f) => (
+                <button
+                  key={f.key}
+                  onClick={() => setFilter(f.key)}
+                  className={`px-3.5 py-1.5 rounded-full text-[11px] font-semibold tracking-wide transition-all duration-300 ${
+                    filter === f.key
+                      ? "bg-gradient-to-r from-purple-600 to-pink-500 text-white shadow-md"
+                      : "text-white/50 hover:text-white/80"
+                  }`}
+                >
+                  {f.label}
+                  <span className="ml-1.5 opacity-60">{f.count}</span>
+                </button>
+              ))}
+          </div>
+        )}
+      </div>
+
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
+        {visible.map(({ src, i }) => {
+          const orientation = orientations[src];
+          return (
+            <button
+              key={src + i}
+              onClick={() => onOpen(i)}
+              aria-label={`Open screenshot ${i + 1} of ${project.images.length} for ${project.title}`}
+              className="group relative aspect-[4/3] rounded-xl overflow-hidden border border-white/10 bg-gray-950 shadow-md shadow-black/30 transition-all duration-300 hover:border-pink-500/50 hover:shadow-lg hover:shadow-pink-500/10 hover:-translate-y-1"
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={src}
+                alt={`${project.title} — screenshot ${i + 1}`}
+                loading="lazy"
+                onLoad={(e) =>
+                  registerOrientation(src, e.currentTarget.naturalWidth, e.currentTarget.naturalHeight)
+                }
+                className={`w-full h-full transition-transform duration-500 group-hover:scale-[1.06] ${
+                  orientation === "portrait" ? "object-contain bg-gray-950 p-3" : "object-cover"
+                }`}
+              />
+
+              {/* Bottom scrim + index, always faintly present for legibility */}
+              <div className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/70 to-transparent" />
+              <span className="absolute bottom-2 left-2.5 text-[10px] font-semibold tracking-widest text-white/60">
+                {String(i + 1).padStart(2, "0")}
+              </span>
+
+              {/* Orientation chip */}
+              {orientation && (
+                <span className="absolute top-2 left-2 flex items-center gap-1 px-2 py-0.5 rounded-full bg-black/50 backdrop-blur-sm text-[9px] font-semibold uppercase tracking-wider text-white/70">
+                  {orientation === "portrait" ? (
+                    <Smartphone className="w-2.5 h-2.5" />
+                  ) : (
+                    <Globe className="w-2.5 h-2.5" />
+                  )}
+                </span>
+              )}
+
+              {/* Hover reveal */}
+              <div className="absolute inset-0 flex items-center justify-center bg-black/0 group-hover:bg-black/30 transition-colors duration-300">
+                <span className="flex items-center justify-center w-9 h-9 rounded-full bg-white/10 backdrop-blur-md border border-white/20 opacity-0 scale-90 group-hover:opacity-100 group-hover:scale-100 transition-all duration-300">
+                  <Maximize2 className="w-3.5 h-3.5 text-white" />
+                </span>
+              </div>
+            </button>
+          );
+        })}
+      </div>
+
+      {visible.length === 0 && (
+        <p className="text-sm text-white/40 py-8 text-center">No screenshots in this view yet.</p>
+      )}
     </div>
   );
 }
