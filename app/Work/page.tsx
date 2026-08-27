@@ -12,8 +12,10 @@ import { FiExternalLink } from "react-icons/fi";
 
 export default function ProjectsSlider() {
   const [expanded, setExpanded] = useState<string | null>(null);
-  // Tracks which image is active in the gallery, per project id.
+  // Tracks which image is active in the hero preview, per project id.
   const [activeImage, setActiveImage] = useState<Record<string, number>>({});
+  // Lightbox state: which project's gallery is open, and which image index.
+  const [lightbox, setLightbox] = useState<{ projectId: string; index: number } | null>(null);
 
   const projects = [
     {
@@ -146,7 +148,7 @@ This platform combines **creative freedom, intelligent automation, and enterpris
 
 Currently in active development, this project applies the same QR-based, real-time philosophy from the HR restaurant feedback module to industrial maintenance operations.`,
       tech: ["Next.js", "Node.js", "Type Script", "MongoDB", "QR Code Generation", "TailwindCSS", "Vercel", "Railway", "JWT Authentication"],
-      images: ["/maintenance-app.png"],
+      images: ["/1.png","2.png", "/3.png", "/4.png", "/5.png", "/6.png", "/7.png", "/8.png", "/9.png", "/10.jpeg", "/11.jpeg", "/12.jpeg", "/13.jpeg", "/14.jpeg", "/15.jpeg", "/16.jpeg", "/17.jpeg", "/18.jpeg", "/19.jpeg", "/20.jpeg", "/21.jpeg", "/22.jpeg", "/23.jpeg", "/24.jpeg", "/25.jpeg", "/26.jpeg"],
       links: [
         { url: "https://github.com/Gesille", label: "GitHub", icon: "github" },
       ],
@@ -355,42 +357,122 @@ This project demonstrates fundamental web development skills, including layout d
                     </button>
                   </div>
 
-                  {/* Thumbnail rail — only renders once a project has more than one image */}
-                  {hasMultipleImages && (
-                    <div className="mt-4 flex gap-3 w-full justify-center flex-wrap">
-                      {project.images.map((src, i) => (
-                        <button
-                          key={src + i}
-                          onClick={() => setActiveImage((prev) => ({ ...prev, [project.id]: i }))}
-                          aria-label={`Show screenshot ${i + 1} of ${project.images.length}`}
-                          aria-current={i === activeIdx}
-                          className={`relative h-14 w-20 sm:h-16 sm:w-24 rounded-lg overflow-hidden border transition-all duration-300 ${
-                            i === activeIdx
-                              ? "border-pink-500 ring-2 ring-pink-500/40 opacity-100"
-                              : "border-white/10 opacity-50 hover:opacity-90 hover:border-white/30"
-                          }`}
-                        >
-                          <Image
-                            src={src}
-                            alt=""
-                            fill
-                            sizes="96px"
-                            className="object-cover"
-                          />
-                        </button>
-                      ))}
-                    </div>
-                  )}
+                </div>
+              </div>
 
-                  {/* Placeholder note for projects that currently have a single image,
-                      so it's obvious in dev where to add more screenshots later:
-                      just push additional paths into that project's `images` array. */}
+              {/* Full-width Project Gallery — every screenshot for this project, laid out professionally.
+                  Push more paths into this project's `images` array and they appear here automatically. */}
+              <div className="mt-12">
+                <div className="flex items-center gap-4 mb-5">
+                  <span className="text-[10px] font-semibold uppercase tracking-[0.28em] text-white/40">
+                    Gallery
+                  </span>
+                  <span className="h-px flex-1 bg-gradient-to-r from-white/15 to-transparent" />
+                  <span className="text-[10px] font-semibold uppercase tracking-[0.24em] text-white/30">
+                    {String(project.images.length).padStart(2, "0")} {project.images.length === 1 ? "image" : "images"}
+                  </span>
+                </div>
+
+                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
+                  {project.images.map((src, i) => (
+                    <button
+                      key={src + i}
+                      onClick={() => setLightbox({ projectId: project.id, index: i })}
+                      aria-label={`Open screenshot ${i + 1} of ${project.images.length} for ${project.title}`}
+                      className="group relative aspect-[4/3] rounded-xl overflow-hidden border border-white/10 bg-gray-900/60 shadow-md shadow-black/30 transition-all duration-300 hover:border-pink-500/60 hover:shadow-pink-500/10 hover:-translate-y-0.5"
+                    >
+                      <Image
+                        src={src}
+                        alt={`${project.title} — screenshot ${i + 1}`}
+                        fill
+                        sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 20vw"
+                        className="object-cover transition-transform duration-500 group-hover:scale-105"
+                      />
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-black/0 to-black/0 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+                      <span className="absolute bottom-2 right-2 text-[10px] font-semibold tracking-widest text-white/0 group-hover:text-white/80 transition-colors duration-300">
+                        {String(i + 1).padStart(2, "0")}
+                      </span>
+                    </button>
+                  ))}
                 </div>
               </div>
             </SwiperSlide>
           );
         })}
       </Swiper>
+
+      {/* Lightbox overlay */}
+      {lightbox && (() => {
+        const project = projects.find((p) => p.id === lightbox.projectId);
+        if (!project) return null;
+        const total = project.images.length;
+        const goTo = (next: number) => {
+          const wrapped = (next + total) % total;
+          setLightbox({ projectId: project.id, index: wrapped });
+        };
+        return (
+          <div
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/90 backdrop-blur-sm px-6 py-10"
+            onClick={() => setLightbox(null)}
+          >
+            <button
+              onClick={() => setLightbox(null)}
+              aria-label="Close gallery"
+              className="absolute top-6 right-6 text-white/70 hover:text-white text-3xl leading-none transition-colors"
+            >
+              &times;
+            </button>
+
+            <div
+              className="relative w-full max-w-5xl h-[70vh]"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <Image
+                src={project.images[lightbox.index]}
+                alt={`${project.title} — screenshot ${lightbox.index + 1}`}
+                fill
+                sizes="100vw"
+                className="object-contain"
+                priority
+              />
+
+              {total > 1 && (
+                <>
+                  <button
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      goTo(lightbox.index - 1);
+                    }}
+                    aria-label="Previous screenshot"
+                    className="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-14 bg-black/40 hover:bg-black/70 p-3 rounded-full transition"
+                  >
+                    <ChevronLeft className="w-6 h-6 text-white" />
+                  </button>
+                  <button
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      goTo(lightbox.index + 1);
+                    }}
+                    aria-label="Next screenshot"
+                    className="absolute right-0 top-1/2 -translate-y-1/2 translate-x-14 bg-black/40 hover:bg-black/70 p-3 rounded-full transition"
+                  >
+                    <ChevronRight className="w-6 h-6 text-white" />
+                  </button>
+                </>
+              )}
+            </div>
+
+            {total > 1 && (
+              <div
+                className="absolute bottom-8 left-1/2 -translate-x-1/2 text-xs font-semibold tracking-widest text-white/60"
+                onClick={(e) => e.stopPropagation()}
+              >
+                {String(lightbox.index + 1).padStart(2, "0")} / {String(total).padStart(2, "0")}
+              </div>
+            )}
+          </div>
+        );
+      })()}
     </div>
   );
 }
