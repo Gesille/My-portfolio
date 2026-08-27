@@ -1,4 +1,24 @@
-export const projects = [
+export type ProjectLink = {
+  url: string;
+  label: string;
+  icon: "github" | "external" | "device" | "image";
+};
+
+export type PortfolioProject = {
+  id: string;
+  title: string;
+  desc: string;
+  tech: string[];
+  images: string[];
+  links?: ProjectLink[];
+  category?: "web" | "wordpress" | "mobile" | "desktop" | "design";
+  logo?: string;
+  plugins?: string[];
+  features?: string[];
+  client?: string;
+  year?: string;
+};
+export const projects : PortfolioProject[] =[
     {
       id: "01",
       title: "HR Recruitment & Customer Feedback Platform",
@@ -210,4 +230,50 @@ This project demonstrates fundamental web development skills, including layout d
         { url: "https://github.com/Gesille/Photo-Editor-UI-UX-Design", label: "GitHub", icon: "github" },
       ],
     },
+    {
+  id: "10",
+  title: "<YOUR WORDPRESS PROJECT TITLE>",
+  desc: `A professional WordPress website created for <CLIENT OR BUSINESS NAME>.
+
+- **Website Development**: Built and customized a responsive WordPress website for desktop, tablet, and mobile users.
+
+- **Design and User Experience**: Implemented a clean visual layout, clear navigation, reusable sections, and conversion-focused calls to action.
+
+- **WordPress Customization**: Customized the theme, page layouts, typography, colors, menus, widgets, and reusable content sections.
+
+- **Features and Integrations**: Added <LIST YOUR FEATURES, SUCH AS CONTACT FORMS, BLOG, BOOKING, MEMBERSHIP, OR WOOCOMMERCE>.
+
+- **Performance and SEO**: Configured responsive images, metadata, search-engine-friendly page structure, and performance improvements.
+
+- **Maintenance and Content Management**: Structured the website so the client can update pages, posts, images, and business content through WordPress.
+
+This project demonstrates practical WordPress development, responsive design, content management, and the delivery of a polished business website.`,
+  tech: [
+    "WordPress",
+    "PHP",
+    "HTML5",
+    "CSS3",
+    "JavaScript",
+    "<THEME OR PAGE BUILDER>",
+    "<PLUGINS OR INTEGRATIONS>"
+  ],
+  images: [
+    "/wordpress/wordpress-main.png",
+    "/wordpress/wordpress-home.png",
+    "/wordpress/wordpress-shop.png",
+    "/wordpress/wordpress-dashboard.png"
+  ],
+  links: [
+    {
+      url: "<LIVE_WEBSITE_URL>",
+      label: "Live Demo",
+      icon: "external"
+    },
+    {
+      url: "<GITHUB_OR_PROJECT_URL>",
+      label: "Project Details",
+      icon: "github"
+    }
+  ]
+},
   ];
