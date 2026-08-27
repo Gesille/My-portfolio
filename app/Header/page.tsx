@@ -1,542 +1,364 @@
-'use client'
+"use client";
+import React, { useEffect, useRef } from "react";
 import Image from "next/image";
-import { Swiper, SwiperSlide } from "swiper/react";
+import profilePic from "@/public/me.jpg";
+import Link from "next/link";
+import { CountUp } from "countup.js";
 
-import { Navigation, EffectFade } from "swiper/modules";
-import { useCallback, useEffect, useMemo, useState } from "react";
-import "swiper/css";
-import "swiper/css/navigation";
-import "swiper/css/effect-fade";
-import { ChevronLeft, ChevronRight, Smartphone, Globe, Maximize2 } from "lucide-react";
-import { FaGithub, FaImage } from "react-icons/fa";
-import { FiExternalLink } from "react-icons/fi";
-import { projects } from "@/Data/page";
+const stats = [
+  { value: 2, suffix: "+", label: "Years of Experience", icon: "ri-user-fill" },
+  { value: 12, suffix: "", label: "Projects Completed", icon: "ri-briefcase-fill" },
+  { value: 35, suffix: "+", label: "Technologies Mastered", icon: "ri-code-s-slash-line" },
+  { value: 450, suffix: "+", label: "Code Commits", icon: "ri-rocket-line" },
+];
 
-type Orientation = "portrait" | "landscape";
-type GalleryFilter = "all" | "portrait" | "landscape";
-type ProjectCategory = "all" | "web" | "wordpress" | "mobile" | "desktop" | "design";
+const socials = [
+  { href: "https://github.com/Gesille", icon: "ri-github-fill", label: "GitHub" },
+  {
+    href: "https://www.linkedin.com/in/giselle-georges-1b7331224?utm_source=share&utm_campaign=share_via&utm_content=profile&utm_medium=android_app",
+    icon: "ri-linkedin-fill",
+    label: "LinkedIn",
+  },
+  { href: "https://www.instagram.com/neocraftedtech", icon: "ri-instagram-line", label: "Instagram" },
+];
 
-const categoryLabels: Record<ProjectCategory, string> = {
-  all: "All Projects",
-  web: "Web Apps",
-  wordpress: "WordPress",
-  mobile: "Mobile Apps",
-  desktop: "Desktop Apps",
-  design: "UI/UX Design",
-};
+const techStack = [
+  "React",
+  "Next.js",
+  "TypeScript",
+  "Node.js",
+  "Tailwind",
+  "Flutter",
+  "Firebase",
+  "PostgreSQL",
+  "Figma",
+  "GraphQL",
+  "Odoo",
+  "WordPress",
+  "HTML",
+  "CSS","JavaScript","MongoDB"
+];
 
-export default function ProjectsSlider() {
-  const [expanded, setExpanded] = useState<string | null>(null);
-  const [activeImage, setActiveImage] = useState<Record<string, number>>({});
-  const [lightbox, setLightbox] = useState<{ projectId: string; index: number } | null>(null);
-  const [orientations, setOrientations] = useState<Record<string, Orientation>>({});
-  const [galleryFilter, setGalleryFilter] = useState<Record<string, GalleryFilter>>({});
-  const [activeCategory, setActiveCategory] = useState<ProjectCategory>("all");
+export default function Header() {
+  const countRefs = useRef<(HTMLSpanElement | null)[]>([]);
+  const statsWrapRef = useRef<HTMLDivElement>(null);
+  const hasCountedRef = useRef(false);
 
-  const availableCategories = useMemo(() => {
-    const categories = new Set<ProjectCategory>(["all", "wordpress"]);
-    projects.forEach((project) => categories.add((project.category ?? "web") as ProjectCategory));
-    return Array.from(categories);
-  }, []);
-
-  const visibleProjects = useMemo(
-    () => projects.filter((project) => activeCategory === "all" || (project.category ?? "web") === activeCategory),
-    [activeCategory]
-  );
-
-  // Detect real aspect ratio once each image loads, so we know whether
-  // to frame it like a phone or a browser window.
-  const registerOrientation = useCallback((src: string, w: number, h: number) => {
-    setOrientations((prev) => {
-      const next: Orientation = h > w * 1.1 ? "portrait" : "landscape";
-      if (prev[src] === next) return prev;
-      return { ...prev, [src]: next };
-    });
-  }, []);
-
-  const getActiveIndex = (projectId: string, total: number) => {
-    const idx = activeImage[projectId] ?? 0;
-    return idx < total ? idx : 0;
-  };
-
-  const activeProject = lightbox ? projects.find((p) => p.id === lightbox.projectId) : null;
-  const closeLightbox = () => setLightbox(null);
-
-  const stepLightbox = useCallback((delta: number) => {
-    setLightbox((prev) => {
-      if (!prev) return prev;
-      const proj = projects.find((p) => p.id === prev.projectId);
-      if (!proj) return prev;
-      const total = proj.images.length;
-      return { projectId: prev.projectId, index: (prev.index + delta + total) % total };
-    });
-  }, []);
-
+  // Trigger the counters only once, when the stats grid actually scrolls into view
   useEffect(() => {
-    if (!lightbox) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") closeLightbox();
-      if (e.key === "ArrowLeft") stepLightbox(-1);
-      if (e.key === "ArrowRight") stepLightbox(1);
+    const wrap = statsWrapRef.current;
+    if (!wrap) return;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting && !hasCountedRef.current) {
+          hasCountedRef.current = true;
+          countRefs.current.forEach((el, index) => {
+            if (!el) return;
+            const countUp = new CountUp(el, stats[index].value, {
+              duration: 2.2,
+              separator: ",",
+              suffix: stats[index].suffix,
+            });
+            if (!countUp.error) countUp.start();
+            else console.error(countUp.error);
+          });
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.4 }
+    );
+
+    observer.observe(wrap);
+    return () => observer.disconnect();
+  }, []);
+
+  // Cursor-reactive spotlight across the whole hero
+  const heroRef = useRef<HTMLElement>(null);
+  const spotlightRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const hero = heroRef.current;
+    const spotlight = spotlightRef.current;
+    if (!hero || !spotlight) return;
+    const handleMove = (e: MouseEvent) => {
+      const rect = hero.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+      spotlight.style.background = `radial-gradient(600px circle at ${x}px ${y}px, rgba(168,85,247,0.14), transparent 70%)`;
     };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [lightbox, stepLightbox]);
+    hero.addEventListener("mousemove", handleMove);
+    return () => hero.removeEventListener("mousemove", handleMove);
+  }, []);
+
+  // 3D tilt on the photo frame
+  const frameRef = useRef<HTMLDivElement>(null);
+  const frameInnerRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const frame = frameRef.current;
+    const inner = frameInnerRef.current;
+    if (!frame || !inner) return;
+
+    const handleMove = (e: MouseEvent) => {
+      const rect = frame.getBoundingClientRect();
+      const px = (e.clientX - rect.left) / rect.width - 0.5;
+      const py = (e.clientY - rect.top) / rect.height - 0.5;
+      inner.style.transform = `perspective(900px) rotateY(${px * 14}deg) rotateX(${-py * 14}deg) scale3d(1.03,1.03,1.03)`;
+    };
+    const handleLeave = () => {
+      inner.style.transform = `perspective(900px) rotateY(0deg) rotateX(0deg) scale3d(1,1,1)`;
+    };
+
+    frame.addEventListener("mousemove", handleMove);
+    frame.addEventListener("mouseleave", handleLeave);
+    return () => {
+      frame.removeEventListener("mousemove", handleMove);
+      frame.removeEventListener("mouseleave", handleLeave);
+    };
+  }, []);
+
+  // Magnetic CTA button
+  const ctaRef = useRef<HTMLAnchorElement>(null);
+  useEffect(() => {
+    const cta = ctaRef.current;
+    if (!cta) return;
+    const handleMove = (e: MouseEvent) => {
+      const rect = cta.getBoundingClientRect();
+      const x = e.clientX - (rect.left + rect.width / 2);
+      const y = e.clientY - (rect.top + rect.height / 2);
+      cta.style.transform = `translate(${x * 0.25}px, ${y * 0.35}px)`;
+    };
+    const handleLeave = () => {
+      cta.style.transform = `translate(0px, 0px)`;
+    };
+    cta.addEventListener("mousemove", handleMove);
+    cta.addEventListener("mouseleave", handleLeave);
+    return () => {
+      cta.removeEventListener("mousemove", handleMove);
+      cta.removeEventListener("mouseleave", handleLeave);
+    };
+  }, []);
 
   return (
-        <div className="px-8 lg:px-16 py-16 text-white relative pt-32">
-      <div className="mb-10 flex flex-wrap items-center justify-center gap-3">
-        {availableCategories.map((category) => (
-          <button
-            key={category}
-            type="button"
-            onClick={() => {
-              setActiveCategory(category);
-              setExpanded(null);
-            }}
-            className={`rounded-full border px-5 py-2.5 text-sm font-semibold transition-all duration-300 ${
-              activeCategory === category
-                ? "border-pink-500 bg-gradient-to-r from-purple-600 to-pink-500 text-white shadow-lg shadow-pink-500/20"
-                : "border-white/10 bg-white/5 text-white/60 hover:border-pink-500/60 hover:text-white"
-            }`}
+    <header
+      ref={heroRef}
+      className="relative w-full min-h-screen flex flex-col items-center justify-center overflow-hidden bg-[#0a0a0f] pt-[80px]"
+    >
+      {/* Cursor spotlight */}
+      <div ref={spotlightRef} className="absolute inset-0 z-0 pointer-events-none transition-[background] duration-75" />
+
+      {/* Ambient background blobs, brand-consistent */}
+      <div className="absolute -top-40 -left-40 w-[550px] h-[550px] bg-gradient-to-tr from-[var(--primary-color)] via-pink-500 to-orange-400 opacity-[0.12] rounded-full blur-3xl animate-blob-slow -z-20" />
+      <div className="absolute bottom-0 right-0 w-[500px] h-[500px] bg-gradient-to-tr from-pink-500 via-[var(--primary-color)] to-purple-600 opacity-[0.08] rounded-full blur-3xl animate-blob-slow -z-20" />
+
+      <div className="flex flex-col-reverse lg:flex-row items-center gap-16 lg:gap-20 w-full max-w-6xl z-10 px-6 lg:px-8">
+        {/* Text Section */}
+        <div className="flex-1 text-center lg:text-left">
+          <p className="text-xs font-semibold tracking-[0.2em] text-[var(--primary-color)] uppercase mb-4 animate-fade-in-left">
+            Web Developer &middot; Mobile Applications
+          </p>
+
+          <h1 className="text-5xl lg:text-7xl font-unbounded font-bold text-white mb-5 leading-[1.05] animate-fade-in-left delay-100">
+            Hi, I&apos;m Eng.{" "}
+            <span className="bg-clip-text text-transparent bg-gradient-to-r from-[var(--primary-color)] via-pink-500 to-orange-400 bg-[length:200%_auto] animate-gradient-shift">
+              Giselle
+            </span>
+          </h1>
+
+          <p className="text-white/70 text-lg lg:text-xl mb-8 max-w-xl mx-auto lg:mx-0 animate-fade-in-left delay-200">
+            I craft{" "}
+            <span className="text-[var(--primary-color)] font-semibold">
+              elegant digital experiences
+            </span>{" "}
+            and build with{" "}
+            <span className="text-white font-semibold">
+              a wide range of modern languages and tools
+            </span>
+            .
+          </p>
+
+          <div className="flex flex-wrap justify-center lg:justify-start items-center gap-5 animate-fade-in-left delay-300">
+            <Link
+              ref={ctaRef}
+              href="/cv/Giselle_Georges_CV.pdf"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 bg-gradient-to-r from-[var(--primary-color)] to-pink-500 px-8 py-3.5 text-base text-white font-semibold rounded-full shadow-lg shadow-[var(--primary-color)]/20 hover:shadow-[var(--primary-color)]/50 transition-shadow duration-300 will-change-transform"
+            >
+              <i className="bi bi-download" />
+              Download CV
+            </Link>
+
+            <div className="flex items-center gap-3">
+              {socials.map((item) => (
+                <a
+                  key={item.label}
+                  href={item.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={item.label}
+                  className="group relative w-12 h-12 flex justify-center items-center rounded-full bg-white/5 border border-white/10 transition-all duration-300 hover:scale-110 hover:-translate-y-1 hover:border-transparent overflow-hidden"
+                >
+                  <span className="absolute inset-0 bg-gradient-to-r from-[var(--primary-color)] to-pink-500 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+                  <i className={`${item.icon} relative z-10 text-white text-xl`} />
+                </a>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        {/* Image Section — 3D tilt frame */}
+        <div className="flex-1 flex justify-center lg:justify-end">
+          <div ref={frameRef} className="relative w-72 h-72 lg:w-96 lg:h-96 [perspective:900px]">
+            {/* orbiting accent dots for ambient motion */}
+            <span className="absolute -top-3 -right-3 w-4 h-4 rounded-full bg-[var(--primary-color)] animate-orbit-slow" />
+            <span className="absolute -bottom-4 -left-2 w-3 h-3 rounded-full bg-pink-500 animate-orbit-slow-reverse" />
+
+            <div
+              ref={frameInnerRef}
+              className="relative w-full h-full transition-transform duration-150 ease-out will-change-transform"
+              style={{ transformStyle: "preserve-3d" }}
+            >
+              <div className="absolute -inset-3 rounded-[2rem] bg-gradient-to-br from-[var(--primary-color)] via-pink-500 to-orange-400 opacity-70 blur-md" />
+              <div className="relative w-full h-full rounded-[1.75rem] overflow-hidden border border-white/10">
+                <Image
+                  src={profilePic}
+                  alt="Portrait of Giselle Georges"
+                  fill
+                  priority
+                  className="object-cover"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent" />
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Infinite tech marquee — constant ambient motion between hero and stats */}
+      <div className="relative w-full max-w-6xl mt-16 z-10 overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_10%,black_90%,transparent)]">
+        <div className="flex w-max animate-marquee gap-10 py-3">
+          {[...techStack, ...techStack].map((tech, i) => (
+            <span
+              key={`${tech}-${i}`}
+              className="text-sm lg:text-base font-semibold tracking-wide text-white/30 hover:text-[var(--primary-color)] transition-colors whitespace-nowrap"
+            >
+              {tech}
+            </span>
+          ))}
+        </div>
+      </div>
+
+      {/* Stats */}
+      <div
+        ref={statsWrapRef}
+        className="grid grid-cols-2 lg:grid-cols-4 gap-4 w-full max-w-6xl mx-auto mt-10 px-6 lg:px-8 z-10"
+      >
+        {stats.map((item, index) => (
+          <div
+            key={item.label}
+            className="flex flex-col items-center text-center gap-2 py-6 px-3 rounded-2xl bg-white/[0.03] border border-white/10 hover:border-[var(--primary-color)]/50 hover:-translate-y-1 hover:bg-white/[0.05] transition-all duration-300"
           >
-            {categoryLabels[category] ?? category}
-          </button>
+            <div className="w-10 h-10 flex items-center justify-center rounded-full bg-[var(--primary-color)]/10 text-[var(--primary-color)] text-xl mb-1">
+              <i className={item.icon} />
+            </div>
+            <span
+              ref={(el) => {
+                countRefs.current[index] = el;
+              }}
+              className="text-3xl lg:text-4xl font-bold text-white"
+            >
+              0
+            </span>
+            <span className="text-gray-400 text-sm lg:text-base leading-snug">
+              {item.label}
+            </span>
+          </div>
         ))}
       </div>
 
-      {visibleProjects.length === 0 ? (
-        <div className="rounded-3xl border border-dashed border-white/15 bg-white/[0.03] p-12 text-center text-white/60">
-          No projects have been added to this category yet.
-        </div>
-      ) : (
-      <Swiper
+      <style jsx>{`
+        @keyframes blob-slow {
+          0%,
+          100% {
+            transform: translate(0, 0) scale(1);
+          }
+          33% {
+            transform: translate(-25px, 15px) scale(1.05);
+          }
+          66% {
+            transform: translate(25px, -15px) scale(0.95);
+          }
+        }
+        .animate-blob-slow {
+          animation: blob-slow 14s ease-in-out infinite;
+        }
 
-        modules={[Navigation, EffectFade]}
-        loop
-        effect="fade"
-        fadeEffect={{ crossFade: true }}
-        speed={800}
-        navigation={{ nextEl: ".next-btn", prevEl: ".prev-btn" }}
-        spaceBetween={50}
-        slidesPerView={1}
-      >
-                {visibleProjects.map((project) => {
+        @keyframes fade-in-left {
+          0% {
+            opacity: 0;
+            transform: translateX(-30px);
+          }
+          100% {
+            opacity: 1;
+            transform: translateX(0);
+          }
+        }
+        .animate-fade-in-left {
+          animation: fade-in-left 0.8s ease-out forwards;
+        }
+        .delay-100 {
+          animation-delay: 0.1s;
+        }
+        .delay-200 {
+          animation-delay: 0.2s;
+        }
+        .delay-300 {
+          animation-delay: 0.3s;
+        }
 
-          const isExpanded = expanded === project.id;
-          const activeIdx = getActiveIndex(project.id, project.images.length);
-          const activeSrc = project.images[activeIdx];
-          const activeOrientation = orientations[activeSrc] ?? "landscape";
-          const hasMultipleImages = project.images.length > 1;
+        @keyframes gradient-shift {
+          0%,
+          100% {
+            background-position: 0% 50%;
+          }
+          50% {
+            background-position: 100% 50%;
+          }
+        }
+        .animate-gradient-shift {
+          animation: gradient-shift 4s ease-in-out infinite;
+        }
 
-          return (
-            <SwiperSlide key={project.id}>
-              <div className="grid md:grid-cols-2 gap-10 items-center">
-                {/* Left side */}
-                <div>
-                  <h2 className="text-5xl md:text-7xl font-extrabold text-gray-600/20 select-none">
-                    {project.id}
-                  </h2>
-                                    <div className="mt-2 flex flex-wrap items-center gap-4">
-                    {project.logo && (
-                      <div className="flex h-16 w-28 items-center justify-center rounded-xl border border-white/10 bg-white p-2">
-                        <Image
-                          src={project.logo}
-                          alt={`${project.title} logo`}
-                          width={112}
-                          height={64}
-                          className="max-h-12 w-auto object-contain"
-                        />
-                      </div>
-                    )}
-                    <h2 className="text-3xl md:text-4xl font-bold">{project.title}</h2>
-                  </div>
+        @keyframes orbit-slow {
+          0% {
+            transform: rotate(0deg) translateX(10px) rotate(0deg);
+          }
+          100% {
+            transform: rotate(360deg) translateX(10px) rotate(-360deg);
+          }
+        }
+        .animate-orbit-slow {
+          animation: orbit-slow 6s linear infinite;
+        }
+        .animate-orbit-slow-reverse {
+          animation: orbit-slow 8s linear infinite reverse;
+        }
 
-                  <p className={`text-gray-300 mt-4 text-lg leading-relaxed ${!isExpanded ? "line-clamp-3" : ""}`}>
-                    {project.desc}
-                  </p>
-                  {project.desc.length > 150 && (
-                    <button
-                      onClick={() => setExpanded(isExpanded ? null : project.id)}
-                      className="mt-2 text-sm text-pink-500 font-semibold hover:underline transition"
-                    >
-                      {isExpanded ? "Read Less" : "Read More"}
-                    </button>
-                  )}
-
-                  <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 mt-6">
-                    {project.tech.map((tech: string, idx: number) => (
-                      <div
-                        key={idx}
-                        className="flex items-center gap-2 px-4 py-2 rounded-xl bg-gray-900/70 border border-gray-700 shadow-md hover:scale-105 hover:border-pink-500 transition-all duration-300"
-                      >
-                        <span className="w-3 h-3 rounded-full bg-pink-500"></span>
-                        <span className="text-sm font-medium">{tech}</span>
-                      </div>
-                    ))}
-                  </div>
-
-                                    {project.plugins && project.plugins.length > 0 && (
-                    <div className="mt-6">
-                      <p className="mb-3 text-xs font-semibold uppercase tracking-[0.25em] text-white/40">Plugins & Integrations</p>
-                      <div className="flex flex-wrap gap-2">
-                        {project.plugins.map((plugin: string) => (
-                          <span key={plugin} className="rounded-full border border-cyan-400/20 bg-cyan-400/10 px-3 py-1.5 text-xs font-medium text-cyan-100">
-                            {plugin}
-                          </span>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-
-                  {project.features && project.features.length > 0 && (
-                    <div className="mt-6 grid gap-2 sm:grid-cols-2">
-                      {project.features.map((feature: string) => (
-                        <div key={feature} className="rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3 text-sm text-white/75">
-                          {feature}
-                        </div>
-                      ))}
-                    </div>
-                  )}
-
-                  <div className="flex flex-wrap gap-4 mt-6">
-
-                    {project.links?.map((link, i) => (
-                      <a
-                        key={i}
-                        href={link.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="flex items-center gap-3 px-6 py-3 rounded-full bg-gradient-to-r from-purple-600 to-pink-500 shadow-lg text-white font-semibold hover:scale-105 hover:from-pink-500 hover:to-purple-600 transition-all duration-500"
-                      >
-                        {link.icon === "github" && <FaGithub className="w-5 h-5" />}
-                        {link.icon === "external" && <FiExternalLink className="w-5 h-5" />}
-                        {link.icon === "device" && <Smartphone className="w-4 h-4" />}
-                        {link.icon === "image" && <FaImage className="w-4 h-4" />}
-                        {link.label}
-                      </a>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Right side — Hero preview, framed by device type */}
-                <div className="relative flex flex-col items-center">
-                  <div className="absolute -inset-6 rounded-[2.5rem] bg-gradient-to-br from-pink-500/15 via-purple-500/10 to-cyan-400/10 blur-2xl opacity-70" />
-
-                  <div className="relative w-full flex justify-center">
-                    {activeOrientation === "portrait" ? (
-                      <PhoneFrame
-                        src={activeSrc}
-                        alt={`${project.title} — screenshot ${activeIdx + 1}`}
-                        onLoad={registerOrientation}
-                      />
-                    ) : (
-                      <BrowserFrame
-                        src={activeSrc}
-                        alt={`${project.title} — screenshot ${activeIdx + 1}`}
-                        label={project.title}
-                        onLoad={registerOrientation}
-                      />
-                    )}
-
-                    {/* Platform badge */}
-                    <span className="absolute -top-3 left-3 z-20 flex items-center gap-1.5 px-3 py-1 rounded-full bg-gray-950/90 border border-white/10 text-[10px] font-semibold uppercase tracking-widest text-white/70 shadow-lg">
-                      {activeOrientation === "portrait" ? (
-                        <Smartphone className="w-3 h-3" />
-                      ) : (
-                        <Globe className="w-3 h-3" />
-                      )}
-                      {activeOrientation === "portrait" ? "Mobile" : "Web"}
-                    </span>
-
-                    {hasMultipleImages && (
-                      <span className="absolute -top-3 right-3 z-20 px-3 py-1 rounded-full bg-gray-950/90 border border-white/10 text-[10px] font-semibold tracking-widest text-white/50 shadow-lg">
-                        {String(activeIdx + 1).padStart(2, "0")} / {String(project.images.length).padStart(2, "0")}
-                      </span>
-                    )}
-
-                    <button className="prev-btn absolute left-0 top-1/2 -translate-y-1/2 -translate-x-2 bg-black/40 hover:bg-black/70 p-3 rounded-full transition z-30">
-                      <ChevronLeft className="w-6 h-6 text-white" />
-                    </button>
-                    <button className="next-btn absolute right-0 top-1/2 -translate-y-1/2 translate-x-2 bg-black/40 hover:bg-black/70 p-3 rounded-full transition z-30">
-                      <ChevronRight className="w-6 h-6 text-white" />
-                    </button>
-                  </div>
-                </div>
-              </div>
-
-              {/* Full gallery */}
-              <ProjectGallery
-                project={project}
-                orientations={orientations}
-                registerOrientation={registerOrientation}
-                filter={galleryFilter[project.id] ?? "all"}
-                setFilter={(f) => setGalleryFilter((prev) => ({ ...prev, [project.id]: f }))}
-                onOpen={(index) => setLightbox({ projectId: project.id, index })}
-              />
-            </SwiperSlide>
-          );
-        })}
-            </Swiper>
-      )}
-      {/* Lightbox — width adapts to the image's real orientation */}
-
-      {lightbox && (() => {
-        const project = projects.find((p) => p.id === lightbox.projectId);
-        if (!project) return null;
-        const total = project.images.length;
-        const src = project.images[lightbox.index];
-        const orientation = orientations[src] ?? "landscape";
-        const goTo = (next: number) => setLightbox({ projectId: project.id, index: (next + total) % total });
-
-        return (
-          <div
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/90 backdrop-blur-sm px-6 py-10"
-            onClick={() => setLightbox(null)}
-          >
-            <button
-              onClick={() => setLightbox(null)}
-              aria-label="Close gallery"
-              className="absolute top-6 right-6 text-white/70 hover:text-white text-3xl leading-none transition-colors"
-            >
-              &times;
-            </button>
-
-            <div
-              className={`relative flex items-center justify-center ${
-                orientation === "portrait" ? "h-[85vh] max-w-sm w-full" : "h-[70vh] max-w-5xl w-full"
-              }`}
-              onClick={(e) => e.stopPropagation()}
-            >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={src}
-                alt={`${project.title} — screenshot ${lightbox.index + 1}`}
-                onLoad={(e) =>
-                  registerOrientation(src, e.currentTarget.naturalWidth, e.currentTarget.naturalHeight)
-                }
-                className="max-h-full max-w-full object-contain rounded-lg shadow-2xl"
-              />
-
-              {total > 1 && (
-                <>
-                  <button
-                    onClick={(e) => { e.stopPropagation(); goTo(lightbox.index - 1); }}
-                    aria-label="Previous screenshot"
-                    className="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-14 bg-black/40 hover:bg-black/70 p-3 rounded-full transition"
-                  >
-                    <ChevronLeft className="w-6 h-6 text-white" />
-                  </button>
-                  <button
-                    onClick={(e) => { e.stopPropagation(); goTo(lightbox.index + 1); }}
-                    aria-label="Next screenshot"
-                    className="absolute right-0 top-1/2 -translate-y-1/2 translate-x-14 bg-black/40 hover:bg-black/70 p-3 rounded-full transition"
-                  >
-                    <ChevronRight className="w-6 h-6 text-white" />
-                  </button>
-                </>
-              )}
-            </div>
-
-            {total > 1 && (
-              <div
-                className="absolute bottom-8 left-1/2 -translate-x-1/2 text-xs font-semibold tracking-widest text-white/60"
-                onClick={(e) => e.stopPropagation()}
-              >
-                {String(lightbox.index + 1).padStart(2, "0")} / {String(total).padStart(2, "0")}
-              </div>
-            )}
-          </div>
-        );
-      })()}
-    </div>
-  );
-}
-
-/* ---------- Gallery ---------- */
-
-function ProjectGallery({
-  project,
-  orientations,
-  registerOrientation,
-  filter,
-  setFilter,
-  onOpen,
-}: {
-  project: { id: string; title: string; images: string[] };
-  orientations: Record<string, Orientation>;
-  registerOrientation: (src: string, w: number, h: number) => void;
-  filter: GalleryFilter;
-  setFilter: (f: GalleryFilter) => void;
-  onOpen: (index: number) => void;
-}) {
-  const counts = useMemo(() => {
-    let web = 0;
-    let mobile = 0;
-    project.images.forEach((src) => {
-      const o = orientations[src];
-      if (o === "portrait") mobile += 1;
-      else if (o === "landscape") web += 1;
-    });
-    return { web, mobile };
-  }, [project.images, orientations]);
-
-  const visible = project.images
-    .map((src, i) => ({ src, i }))
-    .filter(({ src }) => {
-      if (filter === "all") return true;
-      return orientations[src] === filter;
-    });
-
-  const filters: { key: GalleryFilter; label: string; count: number }[] = [
-    { key: "all", label: "All", count: project.images.length },
-    { key: "landscape", label: "Web", count: counts.web },
-    { key: "portrait", label: "Mobile", count: counts.mobile },
-  ];
-
-  return (
-    <div className="mt-14">
-      <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
-        <div className="flex items-center gap-4">
-          <span className="text-[10px] font-semibold uppercase tracking-[0.28em] text-white/40">
-            Gallery
-          </span>
-          <span className="hidden sm:block h-px w-16 bg-gradient-to-r from-white/15 to-transparent" />
-        </div>
-
-        {project.images.length > 1 && (
-          <div className="flex items-center gap-1.5 p-1 rounded-full bg-gray-900/70 border border-white/10">
-            {filters
-              .filter((f) => f.key === "all" || f.count > 0)
-              .map((f) => (
-                <button
-                  key={f.key}
-                  onClick={() => setFilter(f.key)}
-                  className={`px-3.5 py-1.5 rounded-full text-[11px] font-semibold tracking-wide transition-all duration-300 ${
-                    filter === f.key
-                      ? "bg-gradient-to-r from-purple-600 to-pink-500 text-white shadow-md"
-                      : "text-white/50 hover:text-white/80"
-                  }`}
-                >
-                  {f.label}
-                  <span className="ml-1.5 opacity-60">{f.count}</span>
-                </button>
-              ))}
-          </div>
-        )}
-      </div>
-
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
-        {visible.map(({ src, i }) => {
-          const orientation = orientations[src];
-          return (
-            <button
-              key={src + i}
-              onClick={() => onOpen(i)}
-              aria-label={`Open screenshot ${i + 1} of ${project.images.length} for ${project.title}`}
-              className="group relative aspect-[4/3] rounded-xl overflow-hidden border border-white/10 bg-gray-950 shadow-md shadow-black/30 transition-all duration-300 hover:border-pink-500/50 hover:shadow-lg hover:shadow-pink-500/10 hover:-translate-y-1"
-            >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={src}
-                alt={`${project.title} — screenshot ${i + 1}`}
-                loading="lazy"
-                onLoad={(e) =>
-                  registerOrientation(src, e.currentTarget.naturalWidth, e.currentTarget.naturalHeight)
-                }
-                className={`w-full h-full transition-transform duration-500 group-hover:scale-[1.06] ${
-                  orientation === "portrait" ? "object-contain bg-gray-950 p-3" : "object-cover"
-                }`}
-              />
-
-              {/* Bottom scrim + index, always faintly present for legibility */}
-              <div className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/70 to-transparent" />
-              <span className="absolute bottom-2 left-2.5 text-[10px] font-semibold tracking-widest text-white/60">
-                {String(i + 1).padStart(2, "0")}
-              </span>
-
-              {/* Orientation chip */}
-              {orientation && (
-                <span className="absolute top-2 left-2 flex items-center gap-1 px-2 py-0.5 rounded-full bg-black/50 backdrop-blur-sm text-[9px] font-semibold uppercase tracking-wider text-white/70">
-                  {orientation === "portrait" ? (
-                    <Smartphone className="w-2.5 h-2.5" />
-                  ) : (
-                    <Globe className="w-2.5 h-2.5" />
-                  )}
-                </span>
-              )}
-
-              {/* Hover reveal */}
-              <div className="absolute inset-0 flex items-center justify-center bg-black/0 group-hover:bg-black/30 transition-colors duration-300">
-                <span className="flex items-center justify-center w-9 h-9 rounded-full bg-white/10 backdrop-blur-md border border-white/20 opacity-0 scale-90 group-hover:opacity-100 group-hover:scale-100 transition-all duration-300">
-                  <Maximize2 className="w-3.5 h-3.5 text-white" />
-                </span>
-              </div>
-            </button>
-          );
-        })}
-      </div>
-
-      {visible.length === 0 && (
-        <p className="text-sm text-white/40 py-8 text-center">No screenshots in this view yet.</p>
-      )}
-    </div>
-  );
-}
-
-/* ---------- Device frames ---------- */
-
-function PhoneFrame({
-  src,
-  alt,
-  onLoad,
-}: {
-  src: string;
-  alt: string;
-  onLoad: (src: string, w: number, h: number) => void;
-}) {
-  return (
-    <div className="relative w-full max-w-[300px] sm:max-w-[320px] aspect-[9/19] rounded-[2.5rem] border-[6px] border-gray-800 bg-black shadow-2xl shadow-black/50 ring-1 ring-white/10 overflow-hidden">
-      <div className="absolute top-2 left-1/2 -translate-x-1/2 w-20 h-4 bg-black rounded-full z-20" />
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        src={src}
-        alt={alt}
-        onLoad={(e) => onLoad(src, e.currentTarget.naturalWidth, e.currentTarget.naturalHeight)}
-        className="absolute inset-0 w-full h-full object-cover"
-      />
-    </div>
-  );
-}
-
-function BrowserFrame({
-  src,
-  alt,
-  label,
-  onLoad,
-}: {
-  src: string;
-  alt: string;
-  label: string;
-  onLoad: (src: string, w: number, h: number) => void;
-}) {
-  return (
-    <div className="relative w-full aspect-video sm:aspect-[16/10] rounded-2xl border border-white/10 bg-gray-950 shadow-2xl shadow-black/40 overflow-hidden">
-      <div className="flex items-center gap-2 px-4 py-2.5 bg-gray-900/80 border-b border-white/10">
-        <span className="w-2.5 h-2.5 rounded-full bg-red-400/70" />
-        <span className="w-2.5 h-2.5 rounded-full bg-yellow-400/70" />
-        <span className="w-2.5 h-2.5 rounded-full bg-green-400/70" />
-        <span className="ml-3 text-[10px] text-white/40 truncate">{label}</span>
-      </div>
-      <div className="relative w-full h-[calc(100%-2.25rem)]">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src={src}
-          alt={alt}
-          onLoad={(e) => onLoad(src, e.currentTarget.naturalWidth, e.currentTarget.naturalHeight)}
-          className="absolute inset-0 w-full h-full object-contain p-3"
-        />
-      </div>
-    </div>
+        @keyframes marquee {
+          0% {
+            transform: translateX(0);
+          }
+          100% {
+            transform: translateX(-50%);
+          }
+        }
+        .animate-marquee {
+          animation: marquee 22s linear infinite;
+        }
+        .animate-marquee:hover {
+          animation-play-state: paused;
+        }
+      `}</style>
+    </header>
   );
 }

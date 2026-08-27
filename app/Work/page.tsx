@@ -1,5 +1,7 @@
 'use client'
+import Image from "next/image";
 import { Swiper, SwiperSlide } from "swiper/react";
+
 import { Navigation, EffectFade } from "swiper/modules";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import "swiper/css";
@@ -12,6 +14,16 @@ import { projects } from "@/Data/page";
 
 type Orientation = "portrait" | "landscape";
 type GalleryFilter = "all" | "portrait" | "landscape";
+type ProjectCategory = "all" | "web" | "wordpress" | "mobile" | "desktop" | "design";
+
+const categoryLabels: Record<ProjectCategory, string> = {
+  all: "All Projects",
+  web: "Web Apps",
+  wordpress: "WordPress",
+  mobile: "Mobile Apps",
+  desktop: "Desktop Apps",
+  design: "UI/UX Design",
+};
 
 export default function ProjectsSlider() {
   const [expanded, setExpanded] = useState<string | null>(null);
@@ -19,6 +31,18 @@ export default function ProjectsSlider() {
   const [lightbox, setLightbox] = useState<{ projectId: string; index: number } | null>(null);
   const [orientations, setOrientations] = useState<Record<string, Orientation>>({});
   const [galleryFilter, setGalleryFilter] = useState<Record<string, GalleryFilter>>({});
+  const [activeCategory, setActiveCategory] = useState<ProjectCategory>("all");
+
+  const availableCategories = useMemo(() => {
+    const categories = new Set<ProjectCategory>(["all", "wordpress"]);
+    projects.forEach((project) => categories.add((project.category ?? "web") as ProjectCategory));
+    return Array.from(categories);
+  }, []);
+
+  const visibleProjects = useMemo(
+    () => projects.filter((project) => activeCategory === "all" || (project.category ?? "web") === activeCategory),
+    [activeCategory]
+  );
 
   // Detect real aspect ratio once each image loads, so we know whether
   // to frame it like a phone or a browser window.
@@ -60,8 +84,34 @@ export default function ProjectsSlider() {
   }, [lightbox, stepLightbox]);
 
   return (
-    <div className="px-8 lg:px-16 py-16 text-white relative pt-32">
+        <div className="px-8 lg:px-16 py-16 text-white relative pt-32">
+      <div className="mb-10 flex flex-wrap items-center justify-center gap-3">
+        {availableCategories.map((category) => (
+          <button
+            key={category}
+            type="button"
+            onClick={() => {
+              setActiveCategory(category);
+              setExpanded(null);
+            }}
+            className={`rounded-full border px-5 py-2.5 text-sm font-semibold transition-all duration-300 ${
+              activeCategory === category
+                ? "border-pink-500 bg-gradient-to-r from-purple-600 to-pink-500 text-white shadow-lg shadow-pink-500/20"
+                : "border-white/10 bg-white/5 text-white/60 hover:border-pink-500/60 hover:text-white"
+            }`}
+          >
+            {categoryLabels[category] ?? category}
+          </button>
+        ))}
+      </div>
+
+      {visibleProjects.length === 0 ? (
+        <div className="rounded-3xl border border-dashed border-white/15 bg-white/[0.03] p-12 text-center text-white/60">
+          No projects have been added to this category yet.
+        </div>
+      ) : (
       <Swiper
+
         modules={[Navigation, EffectFade]}
         loop
         effect="fade"
@@ -71,7 +121,8 @@ export default function ProjectsSlider() {
         spaceBetween={50}
         slidesPerView={1}
       >
-        {projects.map((project) => {
+                {visibleProjects.map((project) => {
+
           const isExpanded = expanded === project.id;
           const activeIdx = getActiveIndex(project.id, project.images.length);
           const activeSrc = project.images[activeIdx];
@@ -86,7 +137,21 @@ export default function ProjectsSlider() {
                   <h2 className="text-5xl md:text-7xl font-extrabold text-gray-600/20 select-none">
                     {project.id}
                   </h2>
-                  <h2 className="text-3xl md:text-4xl font-bold mt-2">{project.title}</h2>
+                                    <div className="mt-2 flex flex-wrap items-center gap-4">
+                    {project.logo && (
+                      <div className="flex h-16 w-28 items-center justify-center rounded-xl border border-white/10 bg-white p-2">
+                        <Image
+                          src={project.logo}
+                          alt={`${project.title} logo`}
+                          width={112}
+                          height={64}
+                          className="max-h-12 w-auto object-contain"
+                        />
+                      </div>
+                    )}
+                    <h2 className="text-3xl md:text-4xl font-bold">{project.title}</h2>
+                  </div>
+
                   <p className={`text-gray-300 mt-4 text-lg leading-relaxed ${!isExpanded ? "line-clamp-3" : ""}`}>
                     {project.desc}
                   </p>
@@ -111,7 +176,31 @@ export default function ProjectsSlider() {
                     ))}
                   </div>
 
+                                    {project.plugins && project.plugins.length > 0 && (
+                    <div className="mt-6">
+                      <p className="mb-3 text-xs font-semibold uppercase tracking-[0.25em] text-white/40">Plugins & Integrations</p>
+                      <div className="flex flex-wrap gap-2">
+                        {project.plugins.map((plugin: string) => (
+                          <span key={plugin} className="rounded-full border border-cyan-400/20 bg-cyan-400/10 px-3 py-1.5 text-xs font-medium text-cyan-100">
+                            {plugin}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  {project.features && project.features.length > 0 && (
+                    <div className="mt-6 grid gap-2 sm:grid-cols-2">
+                      {project.features.map((feature: string) => (
+                        <div key={feature} className="rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3 text-sm text-white/75">
+                          {feature}
+                        </div>
+                      ))}
+                    </div>
+                  )}
+
                   <div className="flex flex-wrap gap-4 mt-6">
+
                     {project.links?.map((link, i) => (
                       <a
                         key={i}
@@ -188,9 +277,10 @@ export default function ProjectsSlider() {
             </SwiperSlide>
           );
         })}
-      </Swiper>
-
+            </Swiper>
+      )}
       {/* Lightbox — width adapts to the image's real orientation */}
+
       {lightbox && (() => {
         const project = projects.find((p) => p.id === lightbox.projectId);
         if (!project) return null;
