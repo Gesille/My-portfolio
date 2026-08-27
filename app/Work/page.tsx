@@ -324,13 +324,13 @@ This project demonstrates fundamental web development skills, including layout d
                   <div className="flex flex-wrap gap-4 mt-6">
                     {project.links?.map((link, i) => (
                       <a
-                        key={i}
-                        href={link.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="flex items-center gap-3 px-6 py-3 rounded-full bg-gradient-to-r from-purple-600 to-pink-500 shadow-lg text-white font-semibold
-                        hover:scale-105 hover:from-pink-500 hover:to-purple-600 transition-all duration-500"
-                      >
+                       
+  key={i}
+  href={link.url}
+  target="_blank"
+  rel="noopener noreferrer"
+  className="flex items-center gap-3 px-6 py-3 rounded-full bg-gradient-to-r from-purple-600 to-pink-500 shadow-lg text-white font-semibold hover:scale-105 hover:from-pink-500 hover:to-purple-600 transition-all duration-500"
+>
                         {link.icon === "github" && <FaGithub className="w-5 h-5" />}
                         {link.icon === "external" && <FiExternalLink className="w-5 h-5" />}
                         {link.icon === "device" && <Smartphone className="w-4 h-4" />}
