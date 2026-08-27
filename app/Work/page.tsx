@@ -306,16 +306,22 @@ This project demonstrates fundamental web development skills, including layout d
 
                 {/* Right Side */}
                 <div className="relative flex justify-center">
-                 <div className="group relative w-full h-64 sm:h-80 md:h-96 rounded-3xl overflow-hidden shadow-2xl">
-  <Image
-    src={project.img}
-    alt={project.title}
-    fill
-    className="object-cover group-hover:scale-105 transition-transform duration-700"
-  />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-black/20 to-transparent"></div>
-
-</div>
+                  <div className="absolute -inset-6 rounded-[2.5rem] bg-gradient-to-br from-pink-500/15 via-purple-500/10 to-cyan-400/10 blur-2xl opacity-70" />
+                  <div className="group relative w-full h-72 sm:h-96 md:h-[32rem] rounded-[2rem] overflow-hidden border border-white/10 bg-gradient-to-br from-gray-950 via-gray-900 to-purple-950/30 shadow-2xl shadow-black/40">
+                    <div className="absolute inset-x-0 top-0 z-20 flex items-center justify-between px-5 py-4 text-[10px] font-semibold uppercase tracking-[0.24em] text-white/60">
+                      <span>Selected case study</span>
+                      <span className="flex items-center gap-2"><span className="h-1.5 w-1.5 rounded-full bg-pink-400 shadow-[0_0_10px_rgba(244,114,182,0.9)]" /> Preview</span>
+                    </div>
+                    <Image
+                      src={project.img}
+                      alt={project.title}
+                      fill
+                      sizes="(max-width: 768px) 100vw, 50vw"
+                      className="object-contain p-4 pt-12 sm:p-6 sm:pt-14 md:p-8 md:pt-16 group-hover:scale-[1.025] transition-transform duration-700"
+                    />
+                    <div className="absolute inset-0 pointer-events-none bg-gradient-to-t from-black/45 via-transparent to-black/10" />
+                    <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-gray-950/70 to-transparent pointer-events-none" />
+                  </div>
                    
                   
 
