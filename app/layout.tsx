@@ -12,7 +12,7 @@ const sora =Sora({
   variable: "--font-sora",
   subsets: ["latin"],
 });
-
+// 
 export const metadata: Metadata = {
   title: "GisellePortfolio",
   description: "Personal Portfolio ",
