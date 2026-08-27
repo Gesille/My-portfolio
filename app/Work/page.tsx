@@ -2,11 +2,11 @@
 import { Swiper, SwiperSlide } from "swiper/react";
 import { Navigation, EffectFade } from "swiper/modules";
 import Image from "next/image";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import "swiper/css";
 import "swiper/css/navigation";
 import "swiper/css/effect-fade";
-import { ChevronLeft, ChevronRight, Smartphone } from "lucide-react";
+import { ChevronLeft, ChevronRight, Smartphone, Maximize2, X } from "lucide-react";
 import { FaGithub, FaImage } from "react-icons/fa";
 import { FiExternalLink } from "react-icons/fi";
 
@@ -148,7 +148,7 @@ This platform combines **creative freedom, intelligent automation, and enterpris
 
 Currently in active development, this project applies the same QR-based, real-time philosophy from the HR restaurant feedback module to industrial maintenance operations.`,
       tech: ["Next.js", "Node.js", "Type Script", "MongoDB", "QR Code Generation", "TailwindCSS", "Vercel", "Railway", "JWT Authentication"],
-      images: ["/26.png","/2.png", "/3.png", "/4.png", "/5.png", "/6.png", "/7.png", "/8.png", "/9.png", "/10.jpeg", "/11.jpeg", "/12.jpeg", "/13.jpeg", "/14.jpeg", "/15.jpeg", "/16.jpeg", "/17.jpeg", "/18.jpeg", "/19.jpeg", "/20.jpeg", "/21.jpeg", "/22.jpeg", "/23.jpeg", "/24.jpeg", "/25.jpeg", "/1.jpeg"],
+      images: ["/1.png", "/2.png", "/3.png", "/4.png", "/5.png", "/6.png", "/7.png", "/8.png", "/9.png", "/10.jpeg", "/11.jpeg", "/12.jpeg", "/13.jpeg", "/14.jpeg", "/15.jpeg", "/16.jpeg", "/17.jpeg", "/18.jpeg", "/19.jpeg", "/20.jpeg", "/21.jpeg", "/22.jpeg", "/23.jpeg", "/24.jpeg", "/25.jpeg", "/26.jpeg"],
       links: [
         { url: "https://github.com/Gesille", label: "GitHub", icon: "github" },
       ],
@@ -236,8 +236,40 @@ This project demonstrates fundamental web development skills, including layout d
     return idx < total ? idx : 0;
   };
 
+  const activeProject = lightbox ? projects.find((p) => p.id === lightbox.projectId) : null;
+
+  const closeLightbox = () => setLightbox(null);
+  const stepLightbox = (delta: number) => {
+    if (!lightbox || !activeProject) return;
+    const total = activeProject.images.length;
+    setLightbox({ projectId: lightbox.projectId, index: (lightbox.index + delta + total) % total });
+  };
+
+  // Keyboard navigation for the lightbox.
+  useEffect(() => {
+    if (!lightbox) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") closeLightbox();
+      if (e.key === "ArrowLeft") stepLightbox(-1);
+      if (e.key === "ArrowRight") stepLightbox(1);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [lightbox]);
+
   return (
     <div className="px-8 lg:px-16 py-16 text-white relative pt-32">
+      <style jsx global>{`
+        @keyframes lightboxFade {
+          from { opacity: 0; transform: scale(0.97); }
+          to { opacity: 1; transform: scale(1); }
+        }
+        @keyframes lightboxIn {
+          from { opacity: 0; }
+          to { opacity: 1; }
+        }
+      `}</style>
       <Swiper
         modules={[Navigation, EffectFade]}
         loop
