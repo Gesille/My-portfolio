@@ -10,11 +10,11 @@ import "swiper/css/effect-fade";
 import { ChevronLeft, ChevronRight, Smartphone, Globe, Maximize2 } from "lucide-react";
 import { FaGithub, FaImage } from "react-icons/fa";
 import { FiExternalLink } from "react-icons/fi";
-import { projects } from "@/Data/page";
+import { projects, logoDesigns } from "@/Data/page";
 
 type Orientation = "portrait" | "landscape";
 type GalleryFilter = "all" | "portrait" | "landscape";
-type ProjectCategory = "all" | "web" | "wordpress" | "mobile" | "desktop" | "design";
+type ProjectCategory = "all" | "web" | "wordpress" | "mobile" | "desktop" | "design" | "logo";
 
 const categoryLabels: Record<ProjectCategory, string> = {
   all: "All Projects",
@@ -23,6 +23,7 @@ const categoryLabels: Record<ProjectCategory, string> = {
   mobile: "Mobile Apps",
   desktop: "Desktop Apps",
   design: "UI/UX Design",
+  logo: "Logo Design",
 };
 
 export default function ProjectsSlider() {
@@ -34,7 +35,7 @@ export default function ProjectsSlider() {
   const [activeCategory, setActiveCategory] = useState<ProjectCategory>("all");
 
   const availableCategories = useMemo(() => {
-    const categories = new Set<ProjectCategory>(["all", "wordpress"]);
+    const categories = new Set<ProjectCategory>(["all", "wordpress", "logo"]);
     projects.forEach((project) => categories.add((project.category ?? "web") as ProjectCategory));
     return Array.from(categories);
   }, []);
@@ -84,7 +85,7 @@ export default function ProjectsSlider() {
   }, [lightbox, stepLightbox]);
 
   return (
-        <div className="px-8 lg:px-16 py-16 text-white relative pt-32">
+    <div className="px-8 lg:px-16 py-16 text-white relative pt-32">
       <div className="mb-10 flex flex-wrap items-center justify-center gap-3">
         {availableCategories.map((category) => (
           <button
@@ -105,182 +106,181 @@ export default function ProjectsSlider() {
         ))}
       </div>
 
-      {visibleProjects.length === 0 ? (
+      {activeCategory === "logo" ? (
+        <LogoGrid logos={logoDesigns} />
+      ) : visibleProjects.length === 0 ? (
         <div className="rounded-3xl border border-dashed border-white/15 bg-white/[0.03] p-12 text-center text-white/60">
           No projects have been added to this category yet.
         </div>
       ) : (
-      <Swiper
+        <Swiper
+          modules={[Navigation, EffectFade]}
+          loop
+          effect="fade"
+          fadeEffect={{ crossFade: true }}
+          speed={800}
+          navigation={{ nextEl: ".next-btn", prevEl: ".prev-btn" }}
+          spaceBetween={50}
+          slidesPerView={1}
+        >
+          {visibleProjects.map((project) => {
+            const isExpanded = expanded === project.id;
+            const activeIdx = getActiveIndex(project.id, project.images.length);
+            const activeSrc = project.images[activeIdx];
+            const activeOrientation = orientations[activeSrc] ?? "landscape";
+            const hasMultipleImages = project.images.length > 1;
 
-        modules={[Navigation, EffectFade]}
-        loop
-        effect="fade"
-        fadeEffect={{ crossFade: true }}
-        speed={800}
-        navigation={{ nextEl: ".next-btn", prevEl: ".prev-btn" }}
-        spaceBetween={50}
-        slidesPerView={1}
-      >
-                {visibleProjects.map((project) => {
-
-          const isExpanded = expanded === project.id;
-          const activeIdx = getActiveIndex(project.id, project.images.length);
-          const activeSrc = project.images[activeIdx];
-          const activeOrientation = orientations[activeSrc] ?? "landscape";
-          const hasMultipleImages = project.images.length > 1;
-
-          return (
-            <SwiperSlide key={project.id}>
-              <div className="grid md:grid-cols-2 gap-10 items-center">
-                {/* Left side */}
-                <div>
-                  <h2 className="text-5xl md:text-7xl font-extrabold text-gray-600/20 select-none">
-                    {project.id}
-                  </h2>
-                                    <div className="mt-2 flex flex-wrap items-center gap-4">
-                    {project.logo && (
-                      <div className="flex h-16 w-28 items-center justify-center rounded-xl border border-white/10 bg-white p-2">
-                        <Image
-                          src={project.logo}
-                          alt={`${project.title} logo`}
-                          width={112}
-                          height={64}
-                          className="max-h-12 w-auto object-contain"
-                        />
-                      </div>
-                    )}
-                    <h2 className="text-3xl md:text-4xl font-bold">{project.title}</h2>
-                  </div>
-
-                  <p className={`text-gray-300 mt-4 text-lg leading-relaxed ${!isExpanded ? "line-clamp-3" : ""}`}>
-                    {project.desc}
-                  </p>
-                  {project.desc.length > 150 && (
-                    <button
-                      onClick={() => setExpanded(isExpanded ? null : project.id)}
-                      className="mt-2 text-sm text-pink-500 font-semibold hover:underline transition"
-                    >
-                      {isExpanded ? "Read Less" : "Read More"}
-                    </button>
-                  )}
-
-                  <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 mt-6">
-                    {project.tech.map((tech: string, idx: number) => (
-                      <div
-                        key={idx}
-                        className="flex items-center gap-2 px-4 py-2 rounded-xl bg-gray-900/70 border border-gray-700 shadow-md hover:scale-105 hover:border-pink-500 transition-all duration-300"
-                      >
-                        <span className="w-3 h-3 rounded-full bg-pink-500"></span>
-                        <span className="text-sm font-medium">{tech}</span>
-                      </div>
-                    ))}
-                  </div>
-
-                                    {project.plugins && project.plugins.length > 0 && (
-                    <div className="mt-6">
-                      <p className="mb-3 text-xs font-semibold uppercase tracking-[0.25em] text-white/40">Plugins & Integrations</p>
-                      <div className="flex flex-wrap gap-2">
-                        {project.plugins.map((plugin: string) => (
-                          <span key={plugin} className="rounded-full border border-cyan-400/20 bg-cyan-400/10 px-3 py-1.5 text-xs font-medium text-cyan-100">
-                            {plugin}
-                          </span>
-                        ))}
-                      </div>
+            return (
+              <SwiperSlide key={project.id}>
+                <div className="grid md:grid-cols-2 gap-10 items-center">
+                  {/* Left side */}
+                  <div>
+                    <h2 className="text-5xl md:text-7xl font-extrabold text-gray-600/20 select-none">
+                      {project.id}
+                    </h2>
+                    <div className="mt-2 flex flex-wrap items-center gap-4">
+                      {project.logo && (
+                        <div className="flex h-16 w-28 items-center justify-center rounded-xl border border-white/10 bg-white p-2">
+                          <Image
+                            src={project.logo}
+                            alt={`${project.title} logo`}
+                            width={112}
+                            height={64}
+                            className="max-h-12 w-auto object-contain"
+                          />
+                        </div>
+                      )}
+                      <h2 className="text-3xl md:text-4xl font-bold">{project.title}</h2>
                     </div>
-                  )}
 
-                  {project.features && project.features.length > 0 && (
-                    <div className="mt-6 grid gap-2 sm:grid-cols-2">
-                      {project.features.map((feature: string) => (
-                        <div key={feature} className="rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3 text-sm text-white/75">
-                          {feature}
+                    <p className={`text-gray-300 mt-4 text-lg leading-relaxed ${!isExpanded ? "line-clamp-3" : ""}`}>
+                      {project.desc}
+                    </p>
+                    {project.desc.length > 150 && (
+                      <button
+                        onClick={() => setExpanded(isExpanded ? null : project.id)}
+                        className="mt-2 text-sm text-pink-500 font-semibold hover:underline transition"
+                      >
+                        {isExpanded ? "Read Less" : "Read More"}
+                      </button>
+                    )}
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 mt-6">
+                      {project.tech.map((tech: string, idx: number) => (
+                        <div
+                          key={idx}
+                          className="flex items-center gap-2 px-4 py-2 rounded-xl bg-gray-900/70 border border-gray-700 shadow-md hover:scale-105 hover:border-pink-500 transition-all duration-300"
+                        >
+                          <span className="w-3 h-3 rounded-full bg-pink-500"></span>
+                          <span className="text-sm font-medium">{tech}</span>
                         </div>
                       ))}
                     </div>
-                  )}
 
-                  <div className="flex flex-wrap gap-4 mt-6">
-
-                    {project.links?.map((link, i) => (
-                      <a
-                        key={i}
-                        href={link.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="flex items-center gap-3 px-6 py-3 rounded-full bg-gradient-to-r from-purple-600 to-pink-500 shadow-lg text-white font-semibold hover:scale-105 hover:from-pink-500 hover:to-purple-600 transition-all duration-500"
-                      >
-                        {link.icon === "github" && <FaGithub className="w-5 h-5" />}
-                        {link.icon === "external" && <FiExternalLink className="w-5 h-5" />}
-                        {link.icon === "device" && <Smartphone className="w-4 h-4" />}
-                        {link.icon === "image" && <FaImage className="w-4 h-4" />}
-                        {link.label}
-                      </a>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Right side — Hero preview, framed by device type */}
-                <div className="relative flex flex-col items-center">
-                  <div className="absolute -inset-6 rounded-[2.5rem] bg-gradient-to-br from-pink-500/15 via-purple-500/10 to-cyan-400/10 blur-2xl opacity-70" />
-
-                  <div className="relative w-full flex justify-center">
-                    {activeOrientation === "portrait" ? (
-                      <PhoneFrame
-                        src={activeSrc}
-                        alt={`${project.title} — screenshot ${activeIdx + 1}`}
-                        onLoad={registerOrientation}
-                      />
-                    ) : (
-                      <BrowserFrame
-                        src={activeSrc}
-                        alt={`${project.title} — screenshot ${activeIdx + 1}`}
-                        label={project.title}
-                        onLoad={registerOrientation}
-                      />
+                    {project.plugins && project.plugins.length > 0 && (
+                      <div className="mt-6">
+                        <p className="mb-3 text-xs font-semibold uppercase tracking-[0.25em] text-white/40">Plugins & Integrations</p>
+                        <div className="flex flex-wrap gap-2">
+                          {project.plugins.map((plugin: string) => (
+                            <span key={plugin} className="rounded-full border border-cyan-400/20 bg-cyan-400/10 px-3 py-1.5 text-xs font-medium text-cyan-100">
+                              {plugin}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
                     )}
 
-                    {/* Platform badge */}
-                    <span className="absolute -top-3 left-3 z-20 flex items-center gap-1.5 px-3 py-1 rounded-full bg-gray-950/90 border border-white/10 text-[10px] font-semibold uppercase tracking-widest text-white/70 shadow-lg">
+                    {project.features && project.features.length > 0 && (
+                      <div className="mt-6 grid gap-2 sm:grid-cols-2">
+                        {project.features.map((feature: string) => (
+                          <div key={feature} className="rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3 text-sm text-white/75">
+                            {feature}
+                          </div>
+                        ))}
+                      </div>
+                    )}
+
+                    <div className="flex flex-wrap gap-4 mt-6">
+                      {project.links?.map((link, i) => (
+                        <a
+                          key={i}
+                          href={link.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="flex items-center gap-3 px-6 py-3 rounded-full bg-gradient-to-r from-purple-600 to-pink-500 shadow-lg text-white font-semibold hover:scale-105 hover:from-pink-500 hover:to-purple-600 transition-all duration-500"
+                        >
+                          {link.icon === "github" && <FaGithub className="w-5 h-5" />}
+                          {link.icon === "external" && <FiExternalLink className="w-5 h-5" />}
+                          {link.icon === "device" && <Smartphone className="w-4 h-4" />}
+                          {link.icon === "image" && <FaImage className="w-4 h-4" />}
+                          {link.label}
+                        </a>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Right side — Hero preview, framed by device type */}
+                  <div className="relative flex flex-col items-center">
+                    <div className="absolute -inset-6 rounded-[2.5rem] bg-gradient-to-br from-pink-500/15 via-purple-500/10 to-cyan-400/10 blur-2xl opacity-70" />
+
+                    <div className="relative w-full flex justify-center">
                       {activeOrientation === "portrait" ? (
-                        <Smartphone className="w-3 h-3" />
+                        <PhoneFrame
+                          src={activeSrc}
+                          alt={`${project.title} — screenshot ${activeIdx + 1}`}
+                          onLoad={registerOrientation}
+                        />
                       ) : (
-                        <Globe className="w-3 h-3" />
+                        <BrowserFrame
+                          src={activeSrc}
+                          alt={`${project.title} — screenshot ${activeIdx + 1}`}
+                          label={project.title}
+                          onLoad={registerOrientation}
+                        />
                       )}
-                      {activeOrientation === "portrait" ? "Mobile" : "Web"}
-                    </span>
 
-                    {hasMultipleImages && (
-                      <span className="absolute -top-3 right-3 z-20 px-3 py-1 rounded-full bg-gray-950/90 border border-white/10 text-[10px] font-semibold tracking-widest text-white/50 shadow-lg">
-                        {String(activeIdx + 1).padStart(2, "0")} / {String(project.images.length).padStart(2, "0")}
+                      {/* Platform badge */}
+                      <span className="absolute -top-3 left-3 z-20 flex items-center gap-1.5 px-3 py-1 rounded-full bg-gray-950/90 border border-white/10 text-[10px] font-semibold uppercase tracking-widest text-white/70 shadow-lg">
+                        {activeOrientation === "portrait" ? (
+                          <Smartphone className="w-3 h-3" />
+                        ) : (
+                          <Globe className="w-3 h-3" />
+                        )}
+                        {activeOrientation === "portrait" ? "Mobile" : "Web"}
                       </span>
-                    )}
 
-                    <button className="prev-btn absolute left-0 top-1/2 -translate-y-1/2 -translate-x-2 bg-black/40 hover:bg-black/70 p-3 rounded-full transition z-30">
-                      <ChevronLeft className="w-6 h-6 text-white" />
-                    </button>
-                    <button className="next-btn absolute right-0 top-1/2 -translate-y-1/2 translate-x-2 bg-black/40 hover:bg-black/70 p-3 rounded-full transition z-30">
-                      <ChevronRight className="w-6 h-6 text-white" />
-                    </button>
+                      {hasMultipleImages && (
+                        <span className="absolute -top-3 right-3 z-20 px-3 py-1 rounded-full bg-gray-950/90 border border-white/10 text-[10px] font-semibold tracking-widest text-white/50 shadow-lg">
+                          {String(activeIdx + 1).padStart(2, "0")} / {String(project.images.length).padStart(2, "0")}
+                        </span>
+                      )}
+
+                      <button className="prev-btn absolute left-0 top-1/2 -translate-y-1/2 -translate-x-2 bg-black/40 hover:bg-black/70 p-3 rounded-full transition z-30">
+                        <ChevronLeft className="w-6 h-6 text-white" />
+                      </button>
+                      <button className="next-btn absolute right-0 top-1/2 -translate-y-1/2 translate-x-2 bg-black/40 hover:bg-black/70 p-3 rounded-full transition z-30">
+                        <ChevronRight className="w-6 h-6 text-white" />
+                      </button>
+                    </div>
                   </div>
                 </div>
-              </div>
 
-              {/* Full gallery */}
-              <ProjectGallery
-                project={project}
-                orientations={orientations}
-                registerOrientation={registerOrientation}
-                filter={galleryFilter[project.id] ?? "all"}
-                setFilter={(f) => setGalleryFilter((prev) => ({ ...prev, [project.id]: f }))}
-                onOpen={(index) => setLightbox({ projectId: project.id, index })}
-              />
-            </SwiperSlide>
-          );
-        })}
-            </Swiper>
+                {/* Full gallery */}
+                <ProjectGallery
+                  project={project}
+                  orientations={orientations}
+                  registerOrientation={registerOrientation}
+                  filter={galleryFilter[project.id] ?? "all"}
+                  setFilter={(f) => setGalleryFilter((prev) => ({ ...prev, [project.id]: f }))}
+                  onOpen={(index) => setLightbox({ projectId: project.id, index })}
+                />
+              </SwiperSlide>
+            );
+          })}
+        </Swiper>
       )}
-      {/* Lightbox — width adapts to the image's real orientation */}
 
+      {/* Lightbox — width adapts to the image's real orientation */}
       {lightbox && (() => {
         const project = projects.find((p) => p.id === lightbox.projectId);
         if (!project) return null;
@@ -480,6 +480,46 @@ function ProjectGallery({
       {visible.length === 0 && (
         <p className="text-sm text-white/40 py-8 text-center">No screenshots in this view yet.</p>
       )}
+    </div>
+  );
+}
+
+/* ---------- Logo Design Grid ---------- */
+
+function LogoGrid({
+  logos,
+}: {
+  logos: { id: string; name: string; client: string; desc: string; image: string }[];
+}) {
+  if (logos.length === 0) {
+    return (
+      <div className="rounded-3xl border border-dashed border-white/15 bg-white/[0.03] p-12 text-center text-white/60">
+        No logo designs have been added yet.
+      </div>
+    );
+  }
+
+  return (
+    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+      {logos.map((logo) => (
+        <div
+          key={logo.id}
+          className="group rounded-2xl border border-white/10 bg-white/[0.03] p-6 transition-all duration-300 hover:border-pink-500/50 hover:-translate-y-1 hover:shadow-lg hover:shadow-pink-500/10"
+        >
+          <div className="flex h-28 items-center justify-center rounded-xl bg-white p-4">
+            <Image
+              src={logo.image}
+              alt={`${logo.name} logo`}
+              width={160}
+              height={80}
+              className="max-h-20 w-auto object-contain"
+            />
+          </div>
+          <h3 className="mt-4 text-lg font-bold text-white">{logo.name}</h3>
+          <p className="text-sm font-medium text-pink-400">{logo.client}</p>
+          <p className="mt-2 text-sm text-white/60 leading-relaxed">{logo.desc}</p>
+        </div>
+      ))}
     </div>
   );
 }

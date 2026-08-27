@@ -1,3 +1,28 @@
+export type LogoDesign = {
+  id: string;
+  name: string;        // logo/brand name
+  client: string;       // client or business name
+  desc: string;         // short description
+  image: string;        // path to the logo file
+};
+
+export const logoDesigns: LogoDesign[] = [
+  {
+    id: "l01",
+    name: "<LOGO NAME>",
+    client: "<CLIENT NAME>",
+    desc: "<Short one-line description of the brand/logo concept.>",
+    image: "/logos/<logo-file-1>.png",
+  },
+  {
+    id: "l02",
+    name: "<LOGO NAME>",
+    client: "<CLIENT NAME>",
+    desc: "<Short one-line description of the brand/logo concept.>",
+    image: "/logos/<logo-file-2>.png",
+  },
+  // add as many as you have — same shape
+];
 export type ProjectLink = {
   url: string;
   label: string;
