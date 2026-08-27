@@ -2,7 +2,7 @@ import { PortfolioProject } from "./page";
 
 export const wordpressProjectTemplate: PortfolioProject = {
   id: "10",
-  category: "wordpress",
+  category: "wordpress",  
   title: "<WORDPRESS PROJECT NAME>",
   client: "<CLIENT NAME>",
   year: "<YEAR>",
