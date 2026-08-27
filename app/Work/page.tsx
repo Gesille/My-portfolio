@@ -1,24 +1,32 @@
 'use client'
 import { Swiper, SwiperSlide } from "swiper/react";
 import { Navigation, EffectFade } from "swiper/modules";
-import Image from "next/image";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import "swiper/css";
 import "swiper/css/navigation";
 import "swiper/css/effect-fade";
-import { ChevronLeft, ChevronRight, Smartphone} from "lucide-react";
+import { ChevronLeft, ChevronRight, Smartphone, Globe } from "lucide-react";
 import { FaGithub, FaImage } from "react-icons/fa";
 import { FiExternalLink } from "react-icons/fi";
 import { projects } from "@/Data/page";
 
+type Orientation = "portrait" | "landscape";
+
 export default function ProjectsSlider() {
   const [expanded, setExpanded] = useState<string | null>(null);
-  // Tracks which image is active in the hero preview, per project id.
   const [activeImage, setActiveImage] = useState<Record<string, number>>({});
-  // Lightbox state: which project's gallery is open, and which image index.
   const [lightbox, setLightbox] = useState<{ projectId: string; index: number } | null>(null);
+  const [orientations, setOrientations] = useState<Record<string, Orientation>>({});
 
-
+  // Detect real aspect ratio once each image loads, so we know whether
+  // to frame it like a phone or a browser window.
+  const registerOrientation = useCallback((src: string, w: number, h: number) => {
+    setOrientations((prev) => {
+      const next: Orientation = h > w * 1.1 ? "portrait" : "landscape";
+      if (prev[src] === next) return prev;
+      return { ...prev, [src]: next };
+    });
+  }, []);
 
   const getActiveIndex = (projectId: string, total: number) => {
     const idx = activeImage[projectId] ?? 0;
@@ -26,15 +34,18 @@ export default function ProjectsSlider() {
   };
 
   const activeProject = lightbox ? projects.find((p) => p.id === lightbox.projectId) : null;
-
   const closeLightbox = () => setLightbox(null);
-  const stepLightbox = (delta: number) => {
-    if (!lightbox || !activeProject) return;
-    const total = activeProject.images.length;
-    setLightbox({ projectId: lightbox.projectId, index: (lightbox.index + delta + total) % total });
-  };
 
-  // Keyboard navigation for the lightbox.
+  const stepLightbox = useCallback((delta: number) => {
+    setLightbox((prev) => {
+      if (!prev) return prev;
+      const proj = projects.find((p) => p.id === prev.projectId);
+      if (!proj) return prev;
+      const total = proj.images.length;
+      return { projectId: prev.projectId, index: (prev.index + delta + total) % total };
+    });
+  }, []);
+
   useEffect(() => {
     if (!lightbox) return;
     const onKey = (e: KeyboardEvent) => {
@@ -44,45 +55,35 @@ export default function ProjectsSlider() {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [lightbox]);
+  }, [lightbox, stepLightbox]);
 
   return (
     <div className="px-8 lg:px-16 py-16 text-white relative pt-32">
-      <style jsx global>{`
-        @keyframes lightboxFade {
-          from { opacity: 0; transform: scale(0.97); }
-          to { opacity: 1; transform: scale(1); }
-        }
-        @keyframes lightboxIn {
-          from { opacity: 0; }
-          to { opacity: 1; }
-        }
-      `}</style>
       <Swiper
         modules={[Navigation, EffectFade]}
         loop
         effect="fade"
         fadeEffect={{ crossFade: true }}
         speed={800}
-        navigation={{
-          nextEl: ".next-btn",
-          prevEl: ".prev-btn",
-        }}
+        navigation={{ nextEl: ".next-btn", prevEl: ".prev-btn" }}
         spaceBetween={50}
         slidesPerView={1}
       >
         {projects.map((project) => {
           const isExpanded = expanded === project.id;
           const activeIdx = getActiveIndex(project.id, project.images.length);
+          const activeSrc = project.images[activeIdx];
+          const activeOrientation = orientations[activeSrc] ?? "landscape";
           const hasMultipleImages = project.images.length > 1;
 
           return (
             <SwiperSlide key={project.id}>
               <div className="grid md:grid-cols-2 gap-10 items-center">
-                {/* Left Side */}
+                {/* Left side */}
                 <div>
-                  <h2 className="text-5xl md:text-7xl font-extrabold text-gray-600/20 select-none">{project.id}</h2>
+                  <h2 className="text-5xl md:text-7xl font-extrabold text-gray-600/20 select-none">
+                    {project.id}
+                  </h2>
                   <h2 className="text-3xl md:text-4xl font-bold mt-2">{project.title}</h2>
                   <p className={`text-gray-300 mt-4 text-lg leading-relaxed ${!isExpanded ? "line-clamp-3" : ""}`}>
                     {project.desc}
@@ -96,7 +97,6 @@ export default function ProjectsSlider() {
                     </button>
                   )}
 
-                  {/* Tech Stack */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 mt-6">
                     {project.tech.map((tech: string, idx: number) => (
                       <div
@@ -109,17 +109,15 @@ export default function ProjectsSlider() {
                     ))}
                   </div>
 
-                  {/* Buttons */}
                   <div className="flex flex-wrap gap-4 mt-6">
                     {project.links?.map((link, i) => (
                       <a
-                       
-  key={i}
-  href={link.url}
-  target="_blank"
-  rel="noopener noreferrer"
-  className="flex items-center gap-3 px-6 py-3 rounded-full bg-gradient-to-r from-purple-600 to-pink-500 shadow-lg text-white font-semibold hover:scale-105 hover:from-pink-500 hover:to-purple-600 transition-all duration-500"
->
+                        key={i}
+                        href={link.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="flex items-center gap-3 px-6 py-3 rounded-full bg-gradient-to-r from-purple-600 to-pink-500 shadow-lg text-white font-semibold hover:scale-105 hover:from-pink-500 hover:to-purple-600 transition-all duration-500"
+                      >
                         {link.icon === "github" && <FaGithub className="w-5 h-5" />}
                         {link.icon === "external" && <FiExternalLink className="w-5 h-5" />}
                         {link.icon === "device" && <Smartphone className="w-4 h-4" />}
@@ -130,59 +128,53 @@ export default function ProjectsSlider() {
                   </div>
                 </div>
 
-                {/* Right Side — Image Gallery */}
+                {/* Right side — Hero preview, framed by device type */}
                 <div className="relative flex flex-col items-center">
-                  <div className="relative flex justify-center w-full">
-                    <div className="absolute -inset-6 rounded-[2.5rem] bg-gradient-to-br from-pink-500/15 via-purple-500/10 to-cyan-400/10 blur-2xl opacity-70" />
-                    <div className="group relative w-full h-72 sm:h-96 md:h-[32rem] rounded-[2rem] overflow-hidden border border-white/10 bg-gradient-to-br from-gray-950 via-gray-900 to-purple-950/30 shadow-2xl shadow-black/40">
-                      <div className="absolute inset-x-0 top-0 z-20 flex items-center justify-between px-5 py-4 text-[10px] font-semibold uppercase tracking-[0.24em] text-white/60">
-                        <span>Selected case study</span>
-                        <span className="flex items-center gap-3">
-                          {hasMultipleImages && (
-                            <span className="text-white/50 tracking-widest">
-                              {String(activeIdx + 1).padStart(2, "0")} / {String(project.images.length).padStart(2, "0")}
-                            </span>
-                          )}
-                          <span className="flex items-center gap-2">
-                            <span className="h-1.5 w-1.5 rounded-full bg-pink-400 shadow-[0_0_10px_rgba(244,114,182,0.9)]" />
-                            Preview
-                          </span>
-                        </span>
-                      </div>
+                  <div className="absolute -inset-6 rounded-[2.5rem] bg-gradient-to-br from-pink-500/15 via-purple-500/10 to-cyan-400/10 blur-2xl opacity-70" />
 
-                      {/* Main image with crossfade */}
-                      {project.images.map((src, i) => (
-                        <Image
-                          key={src + i}
-                          src={src}
-                          alt={`${project.title} — screenshot ${i + 1}`}
-                          fill
-                          sizes="(max-width: 768px) 100vw, 50vw"
-                          priority={i === 0}
-                          className={`object-contain p-4 pt-12 sm:p-6 sm:pt-14 md:p-8 md:pt-16 transition-opacity duration-500 ease-out group-hover:scale-[1.025] ${
-                            i === activeIdx ? "opacity-100" : "opacity-0 pointer-events-none"
-                          }`}
-                        />
-                      ))}
+                  <div className="relative w-full flex justify-center">
+                    {activeOrientation === "portrait" ? (
+                      <PhoneFrame
+                        src={activeSrc}
+                        alt={`${project.title} — screenshot ${activeIdx + 1}`}
+                        onLoad={registerOrientation}
+                      />
+                    ) : (
+                      <BrowserFrame
+                        src={activeSrc}
+                        alt={`${project.title} — screenshot ${activeIdx + 1}`}
+                        label={project.title}
+                        onLoad={registerOrientation}
+                      />
+                    )}
 
-                      <div className="absolute inset-0 pointer-events-none bg-gradient-to-t from-black/45 via-transparent to-black/10" />
-                      <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-gray-950/70 to-transparent pointer-events-none" />
-                    </div>
+                    {/* Platform badge */}
+                    <span className="absolute -top-3 left-3 z-20 flex items-center gap-1.5 px-3 py-1 rounded-full bg-gray-950/90 border border-white/10 text-[10px] font-semibold uppercase tracking-widest text-white/70 shadow-lg">
+                      {activeOrientation === "portrait" ? (
+                        <Smartphone className="w-3 h-3" />
+                      ) : (
+                        <Globe className="w-3 h-3" />
+                      )}
+                      {activeOrientation === "portrait" ? "Mobile" : "Web"}
+                    </span>
 
-                    {/* Case-study slide navigation (between projects) */}
-                    <button className="prev-btn absolute left-3 top-1/2 -translate-y-1/2 bg-black/40 hover:bg-black/70 p-3 sm:p-3 rounded-full transition z-30">
+                    {hasMultipleImages && (
+                      <span className="absolute -top-3 right-3 z-20 px-3 py-1 rounded-full bg-gray-950/90 border border-white/10 text-[10px] font-semibold tracking-widest text-white/50 shadow-lg">
+                        {String(activeIdx + 1).padStart(2, "0")} / {String(project.images.length).padStart(2, "0")}
+                      </span>
+                    )}
+
+                    <button className="prev-btn absolute left-0 top-1/2 -translate-y-1/2 -translate-x-2 bg-black/40 hover:bg-black/70 p-3 rounded-full transition z-30">
                       <ChevronLeft className="w-6 h-6 text-white" />
                     </button>
-                    <button className="next-btn absolute right-3 top-1/2 -translate-y-1/2 bg-black/40 hover:bg-black/70 p-3 rounded-full transition z-30">
+                    <button className="next-btn absolute right-0 top-1/2 -translate-y-1/2 translate-x-2 bg-black/40 hover:bg-black/70 p-3 rounded-full transition z-30">
                       <ChevronRight className="w-6 h-6 text-white" />
                     </button>
                   </div>
-
                 </div>
               </div>
 
-              {/* Full-width Project Gallery — every screenshot for this project, laid out professionally.
-                  Push more paths into this project's `images` array and they appear here automatically. */}
+              {/* Full gallery — masonry, so portrait and landscape shots each show at their real proportions */}
               <div className="mt-12">
                 <div className="flex items-center gap-4 mb-5">
                   <span className="text-[10px] font-semibold uppercase tracking-[0.28em] text-white/40">
@@ -194,20 +186,23 @@ export default function ProjectsSlider() {
                   </span>
                 </div>
 
-                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
+                <div className="columns-2 sm:columns-3 md:columns-4 gap-4">
                   {project.images.map((src, i) => (
                     <button
                       key={src + i}
                       onClick={() => setLightbox({ projectId: project.id, index: i })}
                       aria-label={`Open screenshot ${i + 1} of ${project.images.length} for ${project.title}`}
-                      className="group relative aspect-[4/3] rounded-xl overflow-hidden border border-white/10 bg-gray-900/60 shadow-md shadow-black/30 transition-all duration-300 hover:border-pink-500/60 hover:shadow-pink-500/10 hover:-translate-y-0.5"
+                      className="group relative block w-full mb-4 break-inside-avoid rounded-xl overflow-hidden border border-white/10 bg-gray-900/60 shadow-md shadow-black/30 transition-all duration-300 hover:border-pink-500/60 hover:shadow-pink-500/10 hover:-translate-y-0.5"
                     >
-                      <Image
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
                         src={src}
                         alt={`${project.title} — screenshot ${i + 1}`}
-                        fill
-                        sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 20vw"
-                        className="object-cover transition-transform duration-500 group-hover:scale-105"
+                        loading="lazy"
+                        onLoad={(e) =>
+                          registerOrientation(src, e.currentTarget.naturalWidth, e.currentTarget.naturalHeight)
+                        }
+                        className="w-full h-auto block object-contain bg-gray-950 transition-transform duration-500 group-hover:scale-[1.03]"
                       />
                       <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-black/0 to-black/0 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
                       <span className="absolute bottom-2 right-2 text-[10px] font-semibold tracking-widest text-white/0 group-hover:text-white/80 transition-colors duration-300">
@@ -222,15 +217,15 @@ export default function ProjectsSlider() {
         })}
       </Swiper>
 
-      {/* Lightbox overlay */}
+      {/* Lightbox — width adapts to the image's real orientation */}
       {lightbox && (() => {
         const project = projects.find((p) => p.id === lightbox.projectId);
         if (!project) return null;
         const total = project.images.length;
-        const goTo = (next: number) => {
-          const wrapped = (next + total) % total;
-          setLightbox({ projectId: project.id, index: wrapped });
-        };
+        const src = project.images[lightbox.index];
+        const orientation = orientations[src] ?? "landscape";
+        const goTo = (next: number) => setLightbox({ projectId: project.id, index: (next + total) % total });
+
         return (
           <div
             className="fixed inset-0 z-50 flex items-center justify-center bg-black/90 backdrop-blur-sm px-6 py-10"
@@ -245,35 +240,32 @@ export default function ProjectsSlider() {
             </button>
 
             <div
-              className="relative w-full max-w-5xl h-[70vh]"
+              className={`relative flex items-center justify-center ${
+                orientation === "portrait" ? "h-[85vh] max-w-sm w-full" : "h-[70vh] max-w-5xl w-full"
+              }`}
               onClick={(e) => e.stopPropagation()}
             >
-              <Image
-                src={project.images[lightbox.index]}
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={src}
                 alt={`${project.title} — screenshot ${lightbox.index + 1}`}
-                fill
-                sizes="100vw"
-                className="object-contain"
-                priority
+                onLoad={(e) =>
+                  registerOrientation(src, e.currentTarget.naturalWidth, e.currentTarget.naturalHeight)
+                }
+                className="max-h-full max-w-full object-contain rounded-lg shadow-2xl"
               />
 
               {total > 1 && (
                 <>
                   <button
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      goTo(lightbox.index - 1);
-                    }}
+                    onClick={(e) => { e.stopPropagation(); goTo(lightbox.index - 1); }}
                     aria-label="Previous screenshot"
                     className="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-14 bg-black/40 hover:bg-black/70 p-3 rounded-full transition"
                   >
                     <ChevronLeft className="w-6 h-6 text-white" />
                   </button>
                   <button
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      goTo(lightbox.index + 1);
-                    }}
+                    onClick={(e) => { e.stopPropagation(); goTo(lightbox.index + 1); }}
                     aria-label="Next screenshot"
                     className="absolute right-0 top-1/2 -translate-y-1/2 translate-x-14 bg-black/40 hover:bg-black/70 p-3 rounded-full transition"
                   >
@@ -294,6 +286,63 @@ export default function ProjectsSlider() {
           </div>
         );
       })()}
+    </div>
+  );
+}
+
+/* ---------- Device frames ---------- */
+
+function PhoneFrame({
+  src,
+  alt,
+  onLoad,
+}: {
+  src: string;
+  alt: string;
+  onLoad: (src: string, w: number, h: number) => void;
+}) {
+  return (
+    <div className="relative w-full max-w-[300px] sm:max-w-[320px] aspect-[9/19] rounded-[2.5rem] border-[6px] border-gray-800 bg-black shadow-2xl shadow-black/50 ring-1 ring-white/10 overflow-hidden">
+      <div className="absolute top-2 left-1/2 -translate-x-1/2 w-20 h-4 bg-black rounded-full z-20" />
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src={src}
+        alt={alt}
+        onLoad={(e) => onLoad(src, e.currentTarget.naturalWidth, e.currentTarget.naturalHeight)}
+        className="absolute inset-0 w-full h-full object-cover"
+      />
+    </div>
+  );
+}
+
+function BrowserFrame({
+  src,
+  alt,
+  label,
+  onLoad,
+}: {
+  src: string;
+  alt: string;
+  label: string;
+  onLoad: (src: string, w: number, h: number) => void;
+}) {
+  return (
+    <div className="relative w-full aspect-video sm:aspect-[16/10] rounded-2xl border border-white/10 bg-gray-950 shadow-2xl shadow-black/40 overflow-hidden">
+      <div className="flex items-center gap-2 px-4 py-2.5 bg-gray-900/80 border-b border-white/10">
+        <span className="w-2.5 h-2.5 rounded-full bg-red-400/70" />
+        <span className="w-2.5 h-2.5 rounded-full bg-yellow-400/70" />
+        <span className="w-2.5 h-2.5 rounded-full bg-green-400/70" />
+        <span className="ml-3 text-[10px] text-white/40 truncate">{label}</span>
+      </div>
+      <div className="relative w-full h-[calc(100%-2.25rem)]">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={src}
+          alt={alt}
+          onLoad={(e) => onLoad(src, e.currentTarget.naturalWidth, e.currentTarget.naturalHeight)}
+          className="absolute inset-0 w-full h-full object-contain p-3"
+        />
+      </div>
     </div>
   );
 }
