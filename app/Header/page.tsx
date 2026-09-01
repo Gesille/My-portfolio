@@ -1,15 +1,23 @@
 "use client";
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useRef, useState } from "react";
+import { Bodoni_Moda } from "next/font/google";
 import Image from "next/image";
-import profilePic from "@/public/me.jpg";
+import profilePic from "@/public/me.jpeg";
 import Link from "next/link";
 import { CountUp } from "countup.js";
 
+const bodoni = Bodoni_Moda({
+  subsets: ["latin"],
+  weight: ["400", "500", "600"],
+  style: ["italic", "normal"],
+  variable: "--font-bodoni",
+});
+
 const stats = [
-  { value: 2, suffix: "+", label: "Years of Experience", icon: "ri-user-fill" },
-  { value: 12, suffix: "", label: "Projects Completed", icon: "ri-briefcase-fill" },
-  { value: 35, suffix: "+", label: "Technologies Mastered", icon: "ri-code-s-slash-line" },
-  { value: 450, suffix: "+", label: "Code Commits", icon: "ri-rocket-line" },
+  { value: 2, suffix: "+", label: "Years Experience" },
+  { value: 12, suffix: "", label: "Projects Shipped" },
+  { value: 35, suffix: "+", label: "Technologies" },
+  { value: 450, suffix: "+", label: "Commits" },
 ];
 
 const socials = [
@@ -23,28 +31,105 @@ const socials = [
 ];
 
 const techStack = [
-  "React",
-  "Next.js",
-  "TypeScript",
-  "Node.js",
-  "Tailwind",
-  "Flutter",
-  "Firebase",
-  "PostgreSQL",
-  "Figma",
-  "GraphQL",
-  "Odoo",
-  "WordPress",
-  "HTML",
-  "CSS","JavaScript","MongoDB"
+  "React", "Next.js", "TypeScript", "Node.js", "Tailwind", "Flutter",
+  "Firebase", "PostgreSQL", "Figma", "GraphQL", "Odoo", "WordPress",
+  "HTML", "CSS", "JavaScript", "MongoDB",
 ];
+
+/** Splits a word into per-letter spans so each one can fade/rise in on its
+ *  own delay — the "magazine cover" reveal. Spaces are preserved as-is. */
+function StaggeredWord({
+  word,
+  startDelay = 0,
+  className = "",
+}: {
+  word: string;
+  startDelay?: number;
+  className?: string;
+}) {
+  return (
+    <span className={`inline-block ${className}`} aria-label={word}>
+      {word.split("").map((char, i) => (
+        <span
+          key={i}
+          aria-hidden="true"
+          className="inline-block animate-letter-in"
+          style={{ animationDelay: `${startDelay + i * 0.045}s` }}
+        >
+          {char === " " ? "\u00A0" : char}
+        </span>
+      ))}
+    </span>
+  );
+}
+
+/** A small hand-drawn-feeling flourish (fleur / laurel sprig) that draws
+ *  itself in with an animated stroke, then holds a soft gold glow. Reads as
+ *  French/Italian editorial ornamentation rather than a flat rule line. */
+function Flourish({ className = "" }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 220 28"
+      className={`flourish-svg ${className}`}
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      aria-hidden="true"
+    >
+      <path
+        className="flourish-path"
+        d="M2 14 H70 M150 14 H218
+           M70 14c8-10 20-10 28 0
+           M98 14c8 10 20 10 28 0
+           M110 14c0-6 4-10 10-10s10 4 10 10-4 10-10 10-10-4-10-10Z"
+        stroke="#B0202C"
+        strokeWidth="1.4"
+        strokeLinecap="round"
+      />
+      <circle className="flourish-dot" cx="110" cy="14" r="2.2" fill="#B08D57" />
+    </svg>
+  );
+}
 
 export default function Header() {
   const countRefs = useRef<(HTMLSpanElement | null)[]>([]);
   const statsWrapRef = useRef<HTMLDivElement>(null);
   const hasCountedRef = useRef(false);
 
-  // Trigger the counters only once, when the stats grid actually scrolls into view
+  // --- 3D tilt for the portrait -------------------------------------------------
+  const tiltFrameRef = useRef<HTMLDivElement>(null);
+  const tiltPanelRef = useRef<HTMLDivElement>(null);
+  const rafRef = useRef<number | null>(null);
+  const [tilt, setTilt] = useState({ rx: 0, ry: 0, mx: 50, my: 50 });
+  const [reducedMotion, setReducedMotion] = useState(false);
+
+  useEffect(() => {
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    setReducedMotion(mq.matches);
+    const onChange = () => setReducedMotion(mq.matches);
+    mq.addEventListener?.("change", onChange);
+    return () => mq.removeEventListener?.("change", onChange);
+  }, []);
+
+  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (reducedMotion || !tiltPanelRef.current) return;
+    const panel = tiltPanelRef.current;
+    if (rafRef.current) cancelAnimationFrame(rafRef.current);
+    rafRef.current = requestAnimationFrame(() => {
+      const rect = panel.getBoundingClientRect();
+      const px = (e.clientX - rect.left) / rect.width; // 0 -> 1
+      const py = (e.clientY - rect.top) / rect.height; // 0 -> 1
+      const MAX_DEG = 9;
+      const ry = (px - 0.5) * 2 * MAX_DEG; // rotateY follows horizontal
+      const rx = -(py - 0.5) * 2 * MAX_DEG; // rotateX follows vertical
+      setTilt({ rx, ry, mx: px * 100, my: py * 100 });
+    });
+  };
+
+  const handleMouseLeave = () => {
+    if (rafRef.current) cancelAnimationFrame(rafRef.current);
+    setTilt({ rx: 0, ry: 0, mx: 50, my: 50 });
+  };
+
   useEffect(() => {
     const wrap = statsWrapRef.current;
     if (!wrap) return;
@@ -73,118 +158,102 @@ export default function Header() {
     return () => observer.disconnect();
   }, []);
 
-  // Cursor-reactive spotlight across the whole hero
-  const heroRef = useRef<HTMLElement>(null);
-  const spotlightRef = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const hero = heroRef.current;
-    const spotlight = spotlightRef.current;
-    if (!hero || !spotlight) return;
-    const handleMove = (e: MouseEvent) => {
-      const rect = hero.getBoundingClientRect();
-      const x = e.clientX - rect.left;
-      const y = e.clientY - rect.top;
-      spotlight.style.background = `radial-gradient(600px circle at ${x}px ${y}px, rgba(168,85,247,0.14), transparent 70%)`;
-    };
-    hero.addEventListener("mousemove", handleMove);
-    return () => hero.removeEventListener("mousemove", handleMove);
-  }, []);
-
-  // 3D tilt on the photo frame
-  const frameRef = useRef<HTMLDivElement>(null);
-  const frameInnerRef = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const frame = frameRef.current;
-    const inner = frameInnerRef.current;
-    if (!frame || !inner) return;
-
-    const handleMove = (e: MouseEvent) => {
-      const rect = frame.getBoundingClientRect();
-      const px = (e.clientX - rect.left) / rect.width - 0.5;
-      const py = (e.clientY - rect.top) / rect.height - 0.5;
-      inner.style.transform = `perspective(900px) rotateY(${px * 14}deg) rotateX(${-py * 14}deg) scale3d(1.03,1.03,1.03)`;
-    };
-    const handleLeave = () => {
-      inner.style.transform = `perspective(900px) rotateY(0deg) rotateX(0deg) scale3d(1,1,1)`;
-    };
-
-    frame.addEventListener("mousemove", handleMove);
-    frame.addEventListener("mouseleave", handleLeave);
-    return () => {
-      frame.removeEventListener("mousemove", handleMove);
-      frame.removeEventListener("mouseleave", handleLeave);
-    };
-  }, []);
-
-  // Magnetic CTA button
-  const ctaRef = useRef<HTMLAnchorElement>(null);
-  useEffect(() => {
-    const cta = ctaRef.current;
-    if (!cta) return;
-    const handleMove = (e: MouseEvent) => {
-      const rect = cta.getBoundingClientRect();
-      const x = e.clientX - (rect.left + rect.width / 2);
-      const y = e.clientY - (rect.top + rect.height / 2);
-      cta.style.transform = `translate(${x * 0.25}px, ${y * 0.35}px)`;
-    };
-    const handleLeave = () => {
-      cta.style.transform = `translate(0px, 0px)`;
-    };
-    cta.addEventListener("mousemove", handleMove);
-    cta.addEventListener("mouseleave", handleLeave);
-    return () => {
-      cta.removeEventListener("mousemove", handleMove);
-      cta.removeEventListener("mouseleave", handleLeave);
-    };
-  }, []);
-
   return (
-    <header
-      ref={heroRef}
-      className="relative w-full min-h-screen flex flex-col items-center justify-center overflow-hidden bg-[#0a0a0f] pt-[80px]"
-    >
-      {/* Cursor spotlight */}
-      <div ref={spotlightRef} className="absolute inset-0 z-0 pointer-events-none transition-[background] duration-75" />
+    <header className="relative w-full bg-[#FAF7F2]">
+      {/* Split hero: framed portrait left, content right — nothing full-bleed,
+          so the photo is never force-cropped by text sitting on top of it */}
+      <div className="w-full min-h-screen flex flex-col lg:flex-row px-6 sm:px-10 lg:px-16 pt-24 lg:pt-28">
+        {/* Photo panel — now with a subtle cursor-driven 3D tilt */}
+        <div
+          ref={tiltPanelRef}
+          onMouseMove={handleMouseMove}
+          onMouseLeave={handleMouseLeave}
+          className="relative w-full lg:w-1/2 h-[60vh] lg:h-auto flex items-center justify-center bg-[#F1ECE2] px-8 py-10 lg:py-16 animate-fade-up"
+          style={{ perspective: "1200px" }}
+        >
+          <div
+            ref={tiltFrameRef}
+            className="relative w-full h-full max-w-md tilt-frame"
+            style={{
+              transform: `rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg)`,
+              transformStyle: "preserve-3d",
+            }}
+          >
+            {/* Thin gold frame, offset behind the photo — now lifted forward
+                in 3D space so it visibly separates from the photo on tilt */}
+            <div
+              className="absolute -inset-3 border border-[#B08D57]/50"
+              style={{ transform: "translateZ(18px)" }}
+            />
+            <div
+              className="relative w-full h-full overflow-hidden"
+              style={{ transform: "translateZ(0px)" }}
+            >
+              {/*
+                object-position "x% y%" — tune the y value if the crop
+                isn't right for your photo:
+                  - lower (e.g. "center 8%")  = frame pulls UP, more headroom
+                  - higher (e.g. "center 30%") = frame pushes DOWN
+                Because this panel has a fixed aspect ratio instead of
+                filling the whole viewport, the crop stays consistent
+                at every screen width.
+              */}
+              <Image
+                src={profilePic}
+                alt="Portrait of Giselle Georges"
+                fill
+                priority
+                sizes="(min-width: 1024px) 50vw, 100vw"
+                className="object-cover grayscale contrast-[1.05]"
+                style={{ objectPosition: "center 10%" }}
+              />
+              {/* Gold-foil light sweep that follows the cursor, like light
+                  catching a gilded magazine cover */}
+              <div
+                className="pointer-events-none absolute inset-0 mix-blend-overlay opacity-70"
+                style={{
+                  background: `radial-gradient(circle at ${tilt.mx}% ${tilt.my}%, rgba(176,141,87,0.55), transparent 55%)`,
+                }}
+              />
+            </div>
+            {/* Small red corner mark, a common French-editorial motif —
+                also lifted forward for depth */}
+            <div
+              className="absolute -bottom-3 -right-3 w-6 h-6 bg-[#B0202C]"
+              style={{ transform: "translateZ(30px)" }}
+            />
+          </div>
+        </div>
 
-      {/* Ambient background blobs, brand-consistent */}
-      <div className="absolute -top-40 -left-40 w-[550px] h-[550px] bg-gradient-to-tr from-[var(--primary-color)] via-pink-500 to-orange-400 opacity-[0.12] rounded-full blur-3xl animate-blob-slow -z-20" />
-      <div className="absolute bottom-0 right-0 w-[500px] h-[500px] bg-gradient-to-tr from-pink-500 via-[var(--primary-color)] to-purple-600 opacity-[0.08] rounded-full blur-3xl animate-blob-slow -z-20" />
-
-      <div className="flex flex-col-reverse lg:flex-row items-center gap-16 lg:gap-20 w-full max-w-6xl z-10 px-6 lg:px-8">
-        {/* Text Section */}
-        <div className="flex-1 text-center lg:text-left">
-          <p className="text-xs font-semibold tracking-[0.2em] text-[var(--primary-color)] uppercase mb-4 animate-fade-in-left">
-            Web Developer &middot; Mobile Applications
+        {/* Content panel */}
+        <div className="relative w-full lg:w-1/2 flex flex-col justify-center px-8 sm:px-14 lg:px-20 py-16 lg:py-0 animate-fade-up">
+          <p className="text-[11px] font-medium tracking-[0.4em] text-[#8A7E6E] uppercase mb-6">
+           Web Developer &amp; Mobile App Developer
           </p>
 
-          <h1 className="text-5xl lg:text-7xl font-unbounded font-bold text-white mb-5 leading-[1.05] animate-fade-in-left delay-100">
-            Hi, I&apos;m Eng.{" "}
-            <span className="bg-clip-text text-transparent bg-gradient-to-r from-[var(--primary-color)] via-pink-500 to-orange-400 bg-[length:200%_auto] animate-gradient-shift">
-              Giselle
-            </span>
+          <h1
+            className={`${bodoni.className} italic font-medium text-6xl sm:text-7xl lg:text-8xl text-[#2B2521] leading-[0.95] mb-6`}
+          >
+            <StaggeredWord word="Giselle" startDelay={0.1} />
+            <br />
+            <StaggeredWord word="Georges" startDelay={0.45} />
           </h1>
 
-          <p className="text-white/70 text-lg lg:text-xl mb-8 max-w-xl mx-auto lg:mx-0 animate-fade-in-left delay-200">
-            I craft{" "}
-            <span className="text-[var(--primary-color)] font-semibold">
-              elegant digital experiences
-            </span>{" "}
-            and build with{" "}
-            <span className="text-white font-semibold">
-              a wide range of modern languages and tools
-            </span>
-            .
+          <Flourish className="mb-8 w-40" />
+
+          <p
+            className={`${bodoni.className} italic text-[#4A4238] text-lg lg:text-xl mb-10 max-w-md leading-relaxed`}
+          >
+            I create elegant digital experiences, built with a wide range of languages and modern tools.
           </p>
 
-          <div className="flex flex-wrap justify-center lg:justify-start items-center gap-5 animate-fade-in-left delay-300">
+          <div className="flex flex-wrap items-center gap-6">
             <Link
-              ref={ctaRef}
               href="/cv/Giselle_Georges_CV.pdf"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 bg-gradient-to-r from-[var(--primary-color)] to-pink-500 px-8 py-3.5 text-base text-white font-semibold rounded-full shadow-lg shadow-[var(--primary-color)]/20 hover:shadow-[var(--primary-color)]/50 transition-shadow duration-300 will-change-transform"
+              className="inline-flex items-center gap-2 border border-[#2B2521] px-8 py-3 text-xs tracking-[0.2em] uppercase text-[#2B2521] font-medium transition-colors duration-300 hover:bg-[#B0202C] hover:border-[#B0202C] hover:text-[#FAF7F2] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B0202C]"
             >
-              <i className="bi bi-download" />
               Download CV
             </Link>
 
@@ -196,80 +265,59 @@ export default function Header() {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label={item.label}
-                  className="group relative w-12 h-12 flex justify-center items-center rounded-full bg-white/5 border border-white/10 transition-all duration-300 hover:scale-110 hover:-translate-y-1 hover:border-transparent overflow-hidden"
+                  className="w-10 h-10 flex justify-center items-center rounded-full border border-[#2B2521]/25 text-[#2B2521] transition-colors duration-300 hover:border-[#B0202C] hover:text-[#B0202C] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B0202C]"
                 >
-                  <span className="absolute inset-0 bg-gradient-to-r from-[var(--primary-color)] to-pink-500 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-                  <i className={`${item.icon} relative z-10 text-white text-xl`} />
+                  <i className={`${item.icon} text-lg`} />
                 </a>
               ))}
             </div>
           </div>
-        </div>
 
-        {/* Image Section — 3D tilt frame */}
-        <div className="flex-1 flex justify-center lg:justify-end">
-          <div ref={frameRef} className="relative w-72 h-72 lg:w-96 lg:h-96 [perspective:900px]">
-            {/* orbiting accent dots for ambient motion */}
-            <span className="absolute -top-3 -right-3 w-4 h-4 rounded-full bg-[var(--primary-color)] animate-orbit-slow" />
-            <span className="absolute -bottom-4 -left-2 w-3 h-3 rounded-full bg-pink-500 animate-orbit-slow-reverse" />
-
-            <div
-              ref={frameInnerRef}
-              className="relative w-full h-full transition-transform duration-150 ease-out will-change-transform"
-              style={{ transformStyle: "preserve-3d" }}
-            >
-              <div className="absolute -inset-3 rounded-[2rem] bg-gradient-to-br from-[var(--primary-color)] via-pink-500 to-orange-400 opacity-70 blur-md" />
-              <div className="relative w-full h-full rounded-[1.75rem] overflow-hidden border border-white/10">
-                <Image
-                  src={profilePic}
-                  alt="Portrait of Giselle Georges"
-                  fill
-                  priority
-                  className="object-cover"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent" />
-              </div>
+          {/* Scroll cue — sits in the content panel now, dark mark
+              travelling down a light track so it's actually visible
+              on the ivory background */}
+          <div className="mt-16 flex items-center gap-3">
+            <div className="relative w-px h-10 overflow-hidden bg-[#2B2521]/15">
+              <span className="absolute left-0 top-0 w-full h-3 bg-[#B0202C] animate-scroll-line" />
             </div>
+            <span className="text-[10px] tracking-[0.3em] text-[#2B2521]/45 uppercase">
+              Scroll
+            </span>
           </div>
         </div>
       </div>
 
-      {/* Infinite tech marquee — constant ambient motion between hero and stats */}
-      <div className="relative w-full max-w-6xl mt-16 z-10 overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_10%,black_90%,transparent)]">
-        <div className="flex w-max animate-marquee gap-10 py-3">
+      {/* Tech credit line, ivory bar */}
+      <div className="relative w-full overflow-hidden border-t border-[#B08D57]/25 bg-[#F1ECE2] [mask-image:linear-gradient(to_right,transparent,black_10%,black_90%,transparent)]">
+        <div className="marquee-track flex w-max gap-3 py-5 text-[11px] tracking-[0.25em] uppercase text-[#4A4238]/70">
           {[...techStack, ...techStack].map((tech, i) => (
             <span
               key={`${tech}-${i}`}
-              className="text-sm lg:text-base font-semibold tracking-wide text-white/30 hover:text-[var(--primary-color)] transition-colors whitespace-nowrap"
+              className="flex items-center gap-3 whitespace-nowrap hover:text-[#B0202C] transition-colors"
             >
               {tech}
+              <span className="text-[#B08D57]">·</span>
             </span>
           ))}
         </div>
       </div>
 
-      {/* Stats */}
+      {/* Stats — ivory strip, gold dividers, ink numerals */}
       <div
         ref={statsWrapRef}
-        className="grid grid-cols-2 lg:grid-cols-4 gap-4 w-full max-w-6xl mx-auto mt-10 px-6 lg:px-8 z-10"
+        className="grid grid-cols-2 lg:grid-cols-4 w-full divide-x divide-[#B08D57]/25 border-t border-b border-[#B08D57]/25 bg-[#FAF7F2]"
       >
         {stats.map((item, index) => (
-          <div
-            key={item.label}
-            className="flex flex-col items-center text-center gap-2 py-6 px-3 rounded-2xl bg-white/[0.03] border border-white/10 hover:border-[var(--primary-color)]/50 hover:-translate-y-1 hover:bg-white/[0.05] transition-all duration-300"
-          >
-            <div className="w-10 h-10 flex items-center justify-center rounded-full bg-[var(--primary-color)]/10 text-[var(--primary-color)] text-xl mb-1">
-              <i className={item.icon} />
-            </div>
+          <div key={item.label} className="flex flex-col items-center text-center gap-1 py-10 px-3">
             <span
               ref={(el) => {
                 countRefs.current[index] = el;
               }}
-              className="text-3xl lg:text-4xl font-bold text-white"
+              className={`${bodoni.className} italic text-4xl lg:text-5xl text-[#2B2521]`}
             >
               0
             </span>
-            <span className="text-gray-400 text-sm lg:text-base leading-snug">
+            <span className="text-[10px] tracking-[0.25em] uppercase text-[#4A4238]/60">
               {item.label}
             </span>
           </div>
@@ -277,86 +325,101 @@ export default function Header() {
       </div>
 
       <style jsx>{`
-        @keyframes blob-slow {
-          0%,
-          100% {
-            transform: translate(0, 0) scale(1);
-          }
-          33% {
-            transform: translate(-25px, 15px) scale(1.05);
-          }
-          66% {
-            transform: translate(25px, -15px) scale(0.95);
-          }
-        }
-        .animate-blob-slow {
-          animation: blob-slow 14s ease-in-out infinite;
-        }
-
-        @keyframes fade-in-left {
-          0% {
-            opacity: 0;
-            transform: translateX(-30px);
-          }
-          100% {
-            opacity: 1;
-            transform: translateX(0);
-          }
-        }
-        .animate-fade-in-left {
-          animation: fade-in-left 0.8s ease-out forwards;
-        }
-        .delay-100 {
-          animation-delay: 0.1s;
-        }
-        .delay-200 {
-          animation-delay: 0.2s;
-        }
-        .delay-300 {
-          animation-delay: 0.3s;
-        }
-
-        @keyframes gradient-shift {
-          0%,
-          100% {
-            background-position: 0% 50%;
-          }
-          50% {
-            background-position: 100% 50%;
-          }
-        }
-        .animate-gradient-shift {
-          animation: gradient-shift 4s ease-in-out infinite;
-        }
-
-        @keyframes orbit-slow {
-          0% {
-            transform: rotate(0deg) translateX(10px) rotate(0deg);
-          }
-          100% {
-            transform: rotate(360deg) translateX(10px) rotate(-360deg);
-          }
-        }
-        .animate-orbit-slow {
-          animation: orbit-slow 6s linear infinite;
-        }
-        .animate-orbit-slow-reverse {
-          animation: orbit-slow 8s linear infinite reverse;
-        }
-
         @keyframes marquee {
-          0% {
-            transform: translateX(0);
-          }
-          100% {
-            transform: translateX(-50%);
-          }
+          0% { transform: translateX(0); }
+          100% { transform: translateX(-50%); }
         }
-        .animate-marquee {
-          animation: marquee 22s linear infinite;
+        .marquee-track {
+          animation: marquee 28s linear infinite;
         }
-        .animate-marquee:hover {
+        .marquee-track:hover {
           animation-play-state: paused;
+        }
+
+        @keyframes fadeUp {
+          from { opacity: 0; transform: translateY(14px); }
+          to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-up {
+          animation: fadeUp 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+
+        /* Letter-by-letter magazine-cover reveal for the name */
+        @keyframes letterIn {
+          from { opacity: 0; transform: translateY(60%) rotateX(-40deg); }
+          to { opacity: 1; transform: translateY(0) rotateX(0deg); }
+        }
+        .animate-letter-in {
+          animation: letterIn 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+          transform-origin: bottom center;
+        }
+
+        /* The tilt frame gets a gentle spring back to flat when the
+           cursor leaves — handled by React inline style + this transition */
+        .tilt-frame {
+          transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+          will-change: transform;
+        }
+
+        /* Ornamental flourish: draws itself on load, then a soft glow pulse */
+        .flourish-svg {
+          overflow: visible;
+        }
+        .flourish-path {
+          stroke-dasharray: 260;
+          stroke-dashoffset: 260;
+          animation: flourishDraw 1.4s cubic-bezier(0.65, 0, 0.35, 1) 0.6s both;
+        }
+        .flourish-dot {
+          opacity: 0;
+          animation: flourishDot 0.5s ease-out 1.9s both,
+            flourishPulse 2.4s ease-in-out 2.4s infinite;
+        }
+        @keyframes flourishDraw {
+          to { stroke-dashoffset: 0; }
+        }
+        @keyframes flourishDot {
+          to { opacity: 1; }
+        }
+        @keyframes flourishPulse {
+          0%, 100% { r: 2.2; opacity: 1; }
+          50% { r: 3; opacity: 0.6; }
+        }
+
+        /* The mark actually travels the length of the track and fades
+           at each end, instead of just pulsing opacity in place */
+        @keyframes scrollLine {
+          0% { transform: translateY(-100%); opacity: 0; }
+          25% { opacity: 1; }
+          75% { opacity: 1; }
+          100% { transform: translateY(200%); opacity: 0; }
+        }
+        .animate-scroll-line {
+          animation: scrollLine 1.9s ease-in-out infinite;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+          .marquee-track,
+          .animate-fade-up,
+          .animate-scroll-line,
+          .animate-letter-in,
+          .flourish-path,
+          .flourish-dot {
+            animation: none !important;
+          }
+          .animate-letter-in {
+            opacity: 1;
+            transform: none;
+          }
+          .flourish-path {
+            stroke-dashoffset: 0;
+          }
+          .flourish-dot {
+            opacity: 1;
+          }
+          .tilt-frame {
+            transition: none;
+          }
         }
       `}</style>
     </header>

@@ -35,11 +35,15 @@ export default function Nav() {
 
   return (
     <nav
+      // Ivory bg + hairline border at all times now — no more relying on
+      // a dark photo behind it for the white text to be readable.
+      // Scroll only adds a touch more opacity/blur/shadow, it doesn't
+      // flip between "invisible" and "visible" states anymore.
       className={`fixed top-0 left-0 w-full z-[99999] border-b transition-all duration-300
       ${
         isScrolled || isMenuOpen
-          ? "bg-[#0a0a0f]/80 backdrop-blur-md border-white/10 shadow-lg shadow-black/20"
-          : "bg-transparent border-transparent"
+          ? "bg-[#FAF7F2]/95 backdrop-blur-md border-[#B08D57]/25 shadow-sm"
+          : "bg-[#FAF7F2]/85 backdrop-blur-sm border-[#B08D57]/15"
       }`}
     >
       <div
@@ -47,16 +51,18 @@ export default function Nav() {
           isScrolled ? "py-3" : "py-4 lg:py-5"
         }`}
       >
-        {/* Logo */}
+        {/* Logo — small gold accent dot added, a quiet nod to the frame
+            corner mark in the hero, so the mark repeats across the site */}
         <Link
           href="/"
-          className="group text-4xl lg:text-5xl font-bold font-unbounded text-white tracking-wide"
+          className="group flex items-baseline text-4xl lg:text-5xl font-bold font-unbounded text-[#2B2521] tracking-wide"
           onClick={() => setIsMenuOpen(false)}
         >
           Gise
-          <span className="text-[var(--primary-color)] font-unbounded inline-block transition-transform duration-300 group-hover:rotate-6">
+          <span className="text-[#B0202C] font-unbounded inline-block transition-transform duration-300 group-hover:rotate-6">
             lle
           </span>
+          <span className="ml-1 mb-2 w-1.5 h-1.5 rounded-full bg-[#B08D57] opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
         </Link>
 
         {/* Desktop Nav */}
@@ -69,14 +75,14 @@ export default function Nav() {
                 className={`group relative text-base font-semibold tracking-wide transition-colors duration-300 py-1
                 ${
                   pathname === link.href
-                    ? "text-[var(--primary-color)]"
-                    : "text-white"
+                    ? "text-[#B0202C]"
+                    : "text-[#2B2521]/85"
                 }
-                hover:text-[var(--primary-color)]`}
+                hover:text-[#B0202C]`}
               >
                 {link.name}
                 <span
-                  className={`absolute left-0 -bottom-0.5 h-[2px] bg-gradient-to-r from-[var(--primary-color)] to-pink-500 transition-all duration-300
+                  className={`absolute left-0 -bottom-0.5 h-[2px] bg-[#B0202C] transition-all duration-300
                   ${
                     pathname === link.href
                       ? "w-full"
@@ -87,13 +93,15 @@ export default function Nav() {
             ))}
           </div>
 
-          {/* Call to Action */}
+          {/* Call to Action — subtle gold shimmer sweeps across on hover,
+              like light catching foil, echoing the hero portrait treatment */}
           <Link
             href="/Contact"
-            className="hidden sm:inline-flex bg-gradient-to-r from-[var(--primary-color)] to-pink-500 px-6 py-2.5 text-base lg:text-lg text-white font-semibold rounded-full
-            shadow-lg shadow-[var(--primary-color)]/20 hover:shadow-[var(--primary-color)]/40 transition-all duration-300 hover:scale-105"
+            className="hire-me-cta hidden sm:inline-flex relative overflow-hidden bg-[#B0202C] px-6 py-2.5 text-base lg:text-lg text-[#FAF7F2] font-semibold rounded-full
+            shadow-md shadow-[#B0202C]/15 hover:bg-[#8f1a23] transition-all duration-300 hover:scale-105"
           >
-            Hire Me
+            <span className="relative z-10">Hire Me</span>
+            <span className="hire-me-shimmer pointer-events-none absolute inset-0" />
           </Link>
 
           {/* Mobile menu Button — animated hamburger, no external icon dependency */}
@@ -104,15 +112,15 @@ export default function Nav() {
             onClick={() => setIsMenuOpen((prev) => !prev)}
           >
             <span
-              className={`block h-[2px] w-6 bg-white rounded-full transition-all duration-300 origin-center
+              className={`block h-[2px] w-6 bg-[#2B2521] rounded-full transition-all duration-300 origin-center
               ${isMenuOpen ? "rotate-45 translate-y-[8px]" : ""}`}
             />
             <span
-              className={`block h-[2px] w-6 bg-white rounded-full transition-all duration-300
+              className={`block h-[2px] w-6 bg-[#2B2521] rounded-full transition-all duration-300
               ${isMenuOpen ? "opacity-0" : "opacity-100"}`}
             />
             <span
-              className={`block h-[2px] w-6 bg-white rounded-full transition-all duration-300 origin-center
+              className={`block h-[2px] w-6 bg-[#2B2521] rounded-full transition-all duration-300 origin-center
               ${isMenuOpen ? "-rotate-45 -translate-y-[8px]" : ""}`}
             />
           </button>
@@ -121,14 +129,14 @@ export default function Nav() {
 
       {/* Mobile Menu */}
       <div
-        className={`lg:hidden bg-[#0a0a0f]/95 backdrop-blur-md border-t border-white/10 px-[8%] overflow-hidden transition-all duration-500 ease-in-out
+        className={`lg:hidden bg-[#FAF7F2]/98 backdrop-blur-md border-t border-[#B08D57]/20 px-[8%] overflow-hidden transition-all duration-500 ease-in-out
         ${isMenuOpen ? "max-h-[28rem] py-6 opacity-100" : "max-h-0 py-0 opacity-0"}`}
       >
         <ul className="space-y-1">
           {navLinks.map((link, i) => (
             <li
               key={link.name}
-              className="border-b border-white/5 last:border-none transition-all duration-300"
+              className="border-b border-[#2B2521]/10 last:border-none transition-all duration-300"
               style={{
                 transitionDelay: isMenuOpen ? `${i * 60}ms` : "0ms",
                 opacity: isMenuOpen ? 1 : 0,
@@ -140,14 +148,14 @@ export default function Nav() {
                 className={`flex items-center justify-between py-4 text-lg font-semibold tracking-wide transition-colors
                 ${
                   pathname === link.href
-                    ? "text-[var(--primary-color)]"
-                    : "text-white"
+                    ? "text-[#B0202C]"
+                    : "text-[#2B2521]"
                 }`}
                 onClick={() => setIsMenuOpen(false)}
               >
                 {link.name}
                 {pathname === link.href && (
-                  <span className="h-1.5 w-1.5 rounded-full bg-[var(--primary-color)]" />
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#B0202C]" />
                 )}
               </Link>
             </li>
@@ -156,12 +164,35 @@ export default function Nav() {
 
         <Link
           href="/Contact"
-          className="mt-6 flex items-center justify-center bg-gradient-to-r from-[var(--primary-color)] to-pink-500 px-6 py-3 text-base text-white font-semibold rounded-full shadow-lg shadow-[var(--primary-color)]/20"
+          className="mt-6 flex items-center justify-center bg-[#B0202C] px-6 py-3 text-base text-[#FAF7F2] font-semibold rounded-full shadow-md shadow-[#B0202C]/15"
           onClick={() => setIsMenuOpen(false)}
         >
           Hire Me
         </Link>
       </div>
+
+      <style jsx>{`
+        .hire-me-shimmer {
+          background: linear-gradient(
+            115deg,
+            transparent 20%,
+            rgba(250, 247, 242, 0.35) 45%,
+            transparent 70%
+          );
+          transform: translateX(-120%);
+        }
+        .hire-me-cta:hover .hire-me-shimmer {
+          animation: shimmerSweep 0.9s ease forwards;
+        }
+        @keyframes shimmerSweep {
+          to { transform: translateX(120%); }
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .hire-me-cta:hover .hire-me-shimmer {
+            animation: none;
+          }
+        }
+      `}</style>
     </nav>
   );
 }
