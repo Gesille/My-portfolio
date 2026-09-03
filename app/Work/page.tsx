@@ -1,7 +1,7 @@
-'use client'
+"use client";
+
 import Image from "next/image";
 import { Swiper, SwiperSlide } from "swiper/react";
-
 import { Navigation, EffectFade } from "swiper/modules";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Bodoni_Moda } from "next/font/google";
@@ -21,8 +21,26 @@ const bodoni = Bodoni_Moda({
 });
 
 type Orientation = "portrait" | "landscape";
-type GalleryFilter = "all" | "portrait" | "landscape";
 type ProjectCategory = "all" | "web" | "wordpress" | "mobile" | "desktop" | "design" | "logo";
+
+// What an individual image actually IS. This is set explicitly in your data
+// file — it is never guessed from pixel dimensions. "site" = a real website
+// screenshot that should get the browser-chrome / phone-chrome treatment.
+// "image" = a plain graphic (logo, mockup art, poster, etc.) that should
+// just be shown as-is, with no browser frame and no "Web" badge.
+type ImgType = "site" | "image";
+
+// Raw shape allowed in Data/page.ts — either a plain string (defaults to
+// "site" for backwards compatibility) or an object with an explicit type.
+export type RawImage = string | { src: string; type?: ImgType };
+
+type NormalizedImage = { src: string; type: ImgType };
+
+function normalizeImages(images: RawImage[]): NormalizedImage[] {
+  return images.map((img) =>
+    typeof img === "string" ? { src: img, type: "site" } : { src: img.src, type: img.type ?? "site" }
+  );
+}
 
 const categoryLabels: Record<ProjectCategory, string> = {
   all: "All Projects",
@@ -34,9 +52,11 @@ const categoryLabels: Record<ProjectCategory, string> = {
   logo: "Logo Design",
 };
 
-// Categories whose screenshots are full, tall webpage captures rather than
-// app-window or phone-shaped shots. These always use the scrollable
-// WebsitePageFrame instead of guessing from aspect ratio.
+// Categories whose SITE screenshots are full, tall webpage captures rather
+// than app-window or phone-shaped shots. These use the scrollable
+// WebsitePageFrame instead of guessing from aspect ratio. This only ever
+// applies to images whose type is "site" — plain graphic images in a
+// wordpress project still render as a plain image, never as a fake site.
 const FULL_PAGE_CATEGORIES: ProjectCategory[] = ["wordpress"];
 
 export default function ProjectsSlider() {
@@ -44,7 +64,6 @@ export default function ProjectsSlider() {
   const [activeImage, setActiveImage] = useState<Record<string, number>>({});
   const [lightbox, setLightbox] = useState<{ projectId: string; index: number } | null>(null);
   const [orientations, setOrientations] = useState<Record<string, Orientation>>({});
-  const [galleryFilter, setGalleryFilter] = useState<Record<string, GalleryFilter>>({});
   const [activeCategory, setActiveCategory] = useState<ProjectCategory>("all");
 
   const availableCategories = useMemo(() => {
@@ -58,9 +77,10 @@ export default function ProjectsSlider() {
     [activeCategory]
   );
 
-  // Detect real aspect ratio once each image loads, so we know whether
-  // to frame it like a phone or a browser window. Full-page categories
-  // (e.g. wordpress) skip this and always use WebsitePageFrame.
+  // Detect real aspect ratio once each image loads. This is ONLY used to
+  // decide phone-vs-browser framing for images whose type is "site" in a
+  // non full-page category. It is never used to decide whether something
+  // IS a website — that comes from the explicit `type` field in the data.
   const registerOrientation = useCallback((src: string, w: number, h: number) => {
     setOrientations((prev) => {
       const next: Orientation = h > w * 1.1 ? "portrait" : "landscape";
@@ -74,7 +94,6 @@ export default function ProjectsSlider() {
     return idx < total ? idx : 0;
   };
 
-  const activeProject = lightbox ? projects.find((p) => p.id === lightbox.projectId) : null;
   const closeLightbox = () => setLightbox(null);
 
   const stepLightbox = useCallback((delta: number) => {
@@ -151,12 +170,14 @@ export default function ProjectsSlider() {
         >
           {visibleProjects.map((project) => {
             const isExpanded = expanded === project.id;
-            const activeIdx = getActiveIndex(project.id, project.images.length);
-            const activeSrc = project.images[activeIdx];
-            const activeOrientation = orientations[activeSrc] ?? "landscape";
-            const hasMultipleImages = project.images.length > 1;
+            const images = normalizeImages(project.images as RawImage[]);
+            const activeIdx = getActiveIndex(project.id, images.length);
+            const activeImg = images[activeIdx];
+            const activeOrientation = orientations[activeImg.src] ?? "landscape";
+            const hasMultipleImages = images.length > 1;
             const category = (project.category ?? "web") as ProjectCategory;
             const isFullPageSite = FULL_PAGE_CATEGORIES.includes(category);
+            const isSiteShot = activeImg.type === "site";
 
             return (
               <SwiperSlide key={project.id}>
@@ -247,46 +268,60 @@ export default function ProjectsSlider() {
                     </div>
                   </div>
 
-                  {/* Right side — Hero preview, framed by device/site type */}
+                  {/* Right side — Hero preview, framed by what the image actually is */}
                   <div className="relative flex flex-col items-center">
                     <div className="absolute sm:-inset-6 rounded-[2.5rem] bg-gradient-to-br from-[#B0202C]/10 via-[#B08D57]/10 to-[#B08D57]/5 blur-2xl opacity-70" />
 
                     <div className="relative w-full flex justify-center">
-                      {isFullPageSite ? (
+                      {!isSiteShot ? (
+                        <PlainImageCard
+                          src={activeImg.src}
+                          alt={`${project.title} — image ${activeIdx + 1}`}
+                          onLoad={registerOrientation}
+                        />
+                      ) : isFullPageSite ? (
                         <WebsitePageFrame
-                          src={activeSrc}
+                          src={activeImg.src}
                           alt={`${project.title} — screenshot ${activeIdx + 1}`}
                           label={project.title}
                           onLoad={registerOrientation}
                         />
                       ) : activeOrientation === "portrait" ? (
                         <PhoneFrame
-                          src={activeSrc}
+                          src={activeImg.src}
                           alt={`${project.title} — screenshot ${activeIdx + 1}`}
                           onLoad={registerOrientation}
                         />
                       ) : (
                         <BrowserFrame
-                          src={activeSrc}
+                          src={activeImg.src}
                           alt={`${project.title} — screenshot ${activeIdx + 1}`}
                           label={project.title}
                           onLoad={registerOrientation}
                         />
                       )}
 
-                      {/* Platform badge */}
+                      {/* Type badge — reflects what the image IS, not its shape */}
                       <span className="absolute -top-3 left-3 z-20 flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#2B2521]/90 border border-[#B08D57]/30 text-[10px] font-semibold uppercase tracking-widest text-white/80 shadow-lg">
-                        {isFullPageSite || activeOrientation === "landscape" ? (
+                        {!isSiteShot ? (
+                          <FaImage className="w-3 h-3" />
+                        ) : isFullPageSite || activeOrientation === "landscape" ? (
                           <Globe className="w-3 h-3" />
                         ) : (
                           <Smartphone className="w-3 h-3" />
                         )}
-                        {isFullPageSite ? "WordPress" : activeOrientation === "portrait" ? "Mobile" : "Web"}
+                        {!isSiteShot
+                          ? "Image"
+                          : isFullPageSite
+                          ? "WordPress"
+                          : activeOrientation === "portrait"
+                          ? "Mobile"
+                          : "Web"}
                       </span>
 
                       {hasMultipleImages && (
                         <span className="absolute -top-3 right-3 z-20 px-3 py-1 rounded-full bg-[#2B2521]/90 border border-[#B08D57]/30 text-[10px] font-semibold tracking-widest text-white/60 shadow-lg">
-                          {String(activeIdx + 1).padStart(2, "0")} / {String(project.images.length).padStart(2, "0")}
+                          {String(activeIdx + 1).padStart(2, "0")} / {String(images.length).padStart(2, "0")}
                         </span>
                       )}
 
@@ -302,12 +337,10 @@ export default function ProjectsSlider() {
 
                 {/* Full gallery */}
                 <ProjectGallery
-                  project={project}
+                  project={{ id: project.id, title: project.title, images: images as RawImage[] }}
                   isFullPageSite={isFullPageSite}
                   orientations={orientations}
                   registerOrientation={registerOrientation}
-                  filter={galleryFilter[project.id] ?? "all"}
-                  setFilter={(f) => setGalleryFilter((prev) => ({ ...prev, [project.id]: f }))}
                   onOpen={(index) => setLightbox({ projectId: project.id, index })}
                 />
               </SwiperSlide>
@@ -316,16 +349,20 @@ export default function ProjectsSlider() {
         </Swiper>
       )}
 
-      {/* Lightbox — width adapts to the image's real orientation; full-page
-          site screenshots get a scrollable viewer instead of being shrunk. */}
+      {/* Lightbox — framing adapts to what the image IS (site vs plain image),
+          and for site shots, to its real orientation. Full-page site
+          screenshots get a scrollable viewer instead of being shrunk. */}
       {lightbox && (() => {
         const project = projects.find((p) => p.id === lightbox.projectId);
         if (!project) return null;
-        const total = project.images.length;
-        const src = project.images[lightbox.index];
-        const orientation = orientations[src] ?? "landscape";
+        const images = normalizeImages(project.images as RawImage[]);
+        const total = images.length;
+        const img = images[lightbox.index];
+        const orientation = orientations[img.src] ?? "landscape";
         const category = (project.category ?? "web") as ProjectCategory;
         const isFullPageSite = FULL_PAGE_CATEGORIES.includes(category);
+        const isSiteShot = img.type === "site";
+        const useScrollViewer = isSiteShot && isFullPageSite;
         const goTo = (next: number) => setLightbox({ projectId: project.id, index: (next + total) % total });
 
         return (
@@ -343,24 +380,24 @@ export default function ProjectsSlider() {
 
             <div
               className={`relative flex items-center justify-center ${
-                isFullPageSite
+                useScrollViewer
                   ? "h-[85vh] max-w-3xl w-full"
-                  : orientation === "portrait"
+                  : isSiteShot && orientation === "portrait"
                   ? "h-[85vh] max-w-sm w-full"
                   : "h-[70vh] max-w-5xl w-full"
               }`}
               onClick={(e) => e.stopPropagation()}
             >
-              {isFullPageSite ? (
+              {useScrollViewer ? (
                 // Scrollable viewer: the image keeps its natural width/height
                 // ratio and the user scrolls the frame, like a real webpage.
                 <div className="h-full w-full overflow-y-auto rounded-lg shadow-2xl bg-white">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
-                    src={src}
-                    alt={`${project.title} — screenshot ${lightbox.index + 1}`}
+                    src={img.src}
+                    alt={`${project.title} — item ${lightbox.index + 1}`}
                     onLoad={(e) =>
-                      registerOrientation(src, e.currentTarget.naturalWidth, e.currentTarget.naturalHeight)
+                      registerOrientation(img.src, e.currentTarget.naturalWidth, e.currentTarget.naturalHeight)
                     }
                     className="w-full h-auto block"
                   />
@@ -368,10 +405,10 @@ export default function ProjectsSlider() {
               ) : (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
-                  src={src}
-                  alt={`${project.title} — screenshot ${lightbox.index + 1}`}
+                  src={img.src}
+                  alt={`${project.title} — item ${lightbox.index + 1}`}
                   onLoad={(e) =>
-                    registerOrientation(src, e.currentTarget.naturalWidth, e.currentTarget.naturalHeight)
+                    registerOrientation(img.src, e.currentTarget.naturalWidth, e.currentTarget.naturalHeight)
                   }
                   className="max-h-full max-w-full object-contain rounded-lg shadow-2xl"
                 />
@@ -381,14 +418,14 @@ export default function ProjectsSlider() {
                 <>
                   <button
                     onClick={(e) => { e.stopPropagation(); goTo(lightbox.index - 1); }}
-                    aria-label="Previous screenshot"
+                    aria-label="Previous item"
                     className="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-14 bg-white/10 hover:bg-white/20 p-3 rounded-full transition"
                   >
                     <ChevronLeft className="w-6 h-6 text-white" />
                   </button>
                   <button
                     onClick={(e) => { e.stopPropagation(); goTo(lightbox.index + 1); }}
-                    aria-label="Next screenshot"
+                    aria-label="Next item"
                     className="absolute right-0 top-1/2 -translate-y-1/2 translate-x-14 bg-white/10 hover:bg-white/20 p-3 rounded-full transition"
                   >
                     <ChevronRight className="w-6 h-6 text-white" />
@@ -419,42 +456,15 @@ function ProjectGallery({
   isFullPageSite,
   orientations,
   registerOrientation,
-  filter,
-  setFilter,
   onOpen,
 }: {
-  project: { id: string; title: string; images: string[] };
+  project: { id: string; title: string; images: RawImage[] };
   isFullPageSite: boolean;
   orientations: Record<string, Orientation>;
   registerOrientation: (src: string, w: number, h: number) => void;
-  filter: GalleryFilter;
-  setFilter: (f: GalleryFilter) => void;
   onOpen: (index: number) => void;
 }) {
-  const counts = useMemo(() => {
-    let web = 0;
-    let mobile = 0;
-    project.images.forEach((src) => {
-      const o = orientations[src];
-      if (o === "portrait") mobile += 1;
-      else if (o === "landscape") web += 1;
-    });
-    return { web, mobile };
-  }, [project.images, orientations]);
-
-  const visible = project.images
-    .map((src, i) => ({ src, i }))
-    .filter(({ src }) => {
-      if (isFullPageSite) return true; // no web/mobile split for full-page sites
-      if (filter === "all") return true;
-      return orientations[src] === filter;
-    });
-
-  const filters: { key: GalleryFilter; label: string; count: number }[] = [
-    { key: "all", label: "All", count: project.images.length },
-    { key: "landscape", label: "Web", count: counts.web },
-    { key: "portrait", label: "Mobile", count: counts.mobile },
-  ];
+  const images = useMemo(() => normalizeImages(project.images), [project.images]);
 
   return (
     <div className="mt-14">
@@ -465,53 +475,35 @@ function ProjectGallery({
           </span>
           <span className="hidden sm:block h-px w-16 bg-gradient-to-r from-[#B08D57]/30 to-transparent" />
         </div>
-
-        {!isFullPageSite && project.images.length > 1 && (
-          <div className="flex items-center gap-1.5 p-1 rounded-full bg-white/50 border border-[#B08D57]/25">
-            {filters
-              .filter((f) => f.key === "all" || f.count > 0)
-              .map((f) => (
-                <button
-                  key={f.key}
-                  onClick={() => setFilter(f.key)}
-                  className={`px-3.5 py-1.5 rounded-full text-[11px] font-semibold tracking-wide transition-all duration-300 ${
-                    filter === f.key
-                      ? "bg-[#B0202C] text-white shadow-sm"
-                      : "text-[#8A7E6E] hover:text-[#2B2521]"
-                  }`}
-                >
-                  {f.label}
-                  <span className="ml-1.5 opacity-60">{f.count}</span>
-                </button>
-              ))}
-          </div>
-        )}
       </div>
 
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
-        {visible.map(({ src, i }) => {
-          const orientation = orientations[src];
+        {images.map((img, i) => {
+          const orientation = orientations[img.src];
+          const isSiteShot = img.type === "site";
           return (
             <button
-              key={src + i}
+              key={img.src + i}
               onClick={() => onOpen(i)}
-              aria-label={`Open screenshot ${i + 1} of ${project.images.length} for ${project.title}`}
+              aria-label={`Open item ${i + 1} of ${images.length} for ${project.title}`}
               className="group relative aspect-[4/3] rounded-xl overflow-hidden border border-[#B08D57]/25 bg-[#F1ECE2] shadow-sm transition-all duration-300 hover:border-[#B0202C]/50 hover:shadow-lg hover:shadow-[#B0202C]/10 hover:-translate-y-1"
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src={src}
-                alt={`${project.title} — screenshot ${i + 1}`}
+                src={img.src}
+                alt={`${project.title} — item ${i + 1}`}
                 loading="lazy"
                 onLoad={(e) =>
-                  registerOrientation(src, e.currentTarget.naturalWidth, e.currentTarget.naturalHeight)
+                  registerOrientation(img.src, e.currentTarget.naturalWidth, e.currentTarget.naturalHeight)
                 }
                 className={`w-full h-full transition-transform duration-500 group-hover:scale-[1.06] ${
-                  isFullPageSite
+                  isSiteShot && isFullPageSite
                     ? "object-cover object-top" // show the top/header of the page, not a random middle slice
-                    : orientation === "portrait"
+                    : isSiteShot && orientation === "portrait"
                     ? "object-contain bg-[#F1ECE2] p-3"
-                    : "object-cover"
+                    : isSiteShot
+                    ? "object-cover"
+                    : "object-contain bg-white p-3" // plain graphic — never crop or fake-crop it
                 }`}
               />
 
@@ -521,16 +513,16 @@ function ProjectGallery({
                 {String(i + 1).padStart(2, "0")}
               </span>
 
-              {/* Orientation chip */}
-              {(isFullPageSite || orientation) && (
-                <span className="absolute top-2 left-2 flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#2B2521]/60 backdrop-blur-sm text-[9px] font-semibold uppercase tracking-wider text-white/80">
-                  {isFullPageSite || orientation === "landscape" ? (
-                    <Globe className="w-2.5 h-2.5" />
-                  ) : (
-                    <Smartphone className="w-2.5 h-2.5" />
-                  )}
-                </span>
-              )}
+              {/* Type chip — reflects the explicit type, never a shape guess */}
+              <span className="absolute top-2 left-2 flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#2B2521]/60 backdrop-blur-sm text-[9px] font-semibold uppercase tracking-wider text-white/80">
+                {!isSiteShot ? (
+                  <FaImage className="w-2.5 h-2.5" />
+                ) : isFullPageSite || orientation === "landscape" ? (
+                  <Globe className="w-2.5 h-2.5" />
+                ) : (
+                  <Smartphone className="w-2.5 h-2.5" />
+                )}
+              </span>
 
               {/* Hover reveal */}
               <div className="absolute inset-0 flex items-center justify-center bg-black/0 group-hover:bg-black/25 transition-colors duration-300">
@@ -543,8 +535,8 @@ function ProjectGallery({
         })}
       </div>
 
-      {visible.length === 0 && (
-        <p className="text-sm text-[#8A7E6E] py-8 text-center">No screenshots in this view yet.</p>
+      {images.length === 0 && (
+        <p className="text-sm text-[#8A7E6E] py-8 text-center">No items in this project yet.</p>
       )}
     </div>
   );
@@ -785,11 +777,12 @@ function BrowserFrame({
   );
 }
 
-/* ---------- Full-page website frame (for WordPress screenshots) ----------
+/* ---------- Full-page website frame (for full-page site screenshots) ----------
    Full-page captures are usually much taller than wide, so instead of
    forcing them into a fixed-aspect box (which crops or squishes them),
    this frame gives a fixed viewport height and lets the image scroll
-   inside it, like an actual browser window. */
+   inside it, like an actual browser window. Only ever used for images
+   whose type is explicitly "site". */
 
 function WebsitePageFrame({
   src,
@@ -820,6 +813,33 @@ function WebsitePageFrame({
           className="w-full h-auto block"
         />
       </div>
+    </div>
+  );
+}
+
+/* ---------- Plain image card ----------
+   For images whose type is "image" (not a website screenshot) — logos,
+   graphics, posters, etc. No browser chrome, no phone chrome, no
+   "Web"/"Mobile" label. Just the image itself. */
+
+function PlainImageCard({
+  src,
+  alt,
+  onLoad,
+}: {
+  src: string;
+  alt: string;
+  onLoad: (src: string, w: number, h: number) => void;
+}) {
+  return (
+    <div className="relative w-full rounded-2xl border border-[#B08D57]/30 shadow-2xl shadow-black/20 overflow-hidden bg-white">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src={src}
+        alt={alt}
+        onLoad={(e) => onLoad(src, e.currentTarget.naturalWidth, e.currentTarget.naturalHeight)}
+        className="w-full h-auto block"
+      />
     </div>
   );
 }
