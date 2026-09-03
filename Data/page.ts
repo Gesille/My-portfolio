@@ -1,3 +1,5 @@
+import { RawImage } from "@/app/Work/page";
+
 export type LogoDesign = {
   id: string;
   name: string; // logo/brand name
@@ -31,7 +33,7 @@ export type PortfolioProject = {
   title: string;
   desc: string;
   tech: string[];
-  images: string[];
+ images: RawImage[]; 
   links?: ProjectLink[];
   category?: "web" | "wordpress" | "mobile" | "desktop" | "design";
   logo?: string;
@@ -448,7 +450,11 @@ This project demonstrates practical WordPress development, responsive design, co
       "Kadence Blocks — Page Builder Toolkit for Gutenberg Editor",
       "WordPress Importer",
     ],
-    images: ["/wordpress/jacqiuo.png", "/wordpress/Jacqui O-4.png"],
+    images: [
+  "/wordpress/jacqiuo.png",                                
+  { src:  "/wordpress/Jacqui O-4.png", type: "image" },  
+]
+  ,
     links: [
       {
         url: "/",
