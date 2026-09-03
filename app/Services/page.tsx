@@ -28,7 +28,7 @@ const ServicesData = [
     title: "Web Development",
     desc: "Responsive, high-performance sites built with React, Next.js, and modern web tooling.",
     icon: Code2,
-    stack: ["React", "Next.js", "TypeScript"],
+    stack: ["React", "Next.js", "TypeScript","JavaScript", "Tailwind CSS","etc."],
   },
   {
     id: "2",
@@ -42,7 +42,7 @@ const ServicesData = [
     title: "Logo Design",
     desc: "Distinctive, memorable marks that hold up across digital and print.",
     icon: Shapes,
-    stack: ["Illustrator", "Branding"],
+    stack: ["Illustrator", "Branding","Photoshop"],
   },
   {
     id: "4",
