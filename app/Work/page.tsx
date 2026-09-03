@@ -39,13 +39,6 @@ const categoryLabels: Record<ProjectCategory, string> = {
 // WebsitePageFrame instead of guessing from aspect ratio.
 const FULL_PAGE_CATEGORIES: ProjectCategory[] = ["wordpress"];
 
-// Only the FIRST image of a full-page-category project (the hero/cover
-// screenshot) gets the scrollable "full webpage" frame treatment. Every
-// other image in that project's gallery is framed normally, based on its
-// own detected orientation, just like any other category.
-const isFullPageImage = (category: ProjectCategory, index: number) =>
-  FULL_PAGE_CATEGORIES.includes(category) && index === 0;
-
 export default function ProjectsSlider() {
   const [expanded, setExpanded] = useState<string | null>(null);
   const [activeImage, setActiveImage] = useState<Record<string, number>>({});
@@ -67,8 +60,7 @@ export default function ProjectsSlider() {
 
   // Detect real aspect ratio once each image loads, so we know whether
   // to frame it like a phone or a browser window. Full-page categories
-  // (e.g. wordpress) skip this for their first image only and always use
-  // WebsitePageFrame there.
+  // (e.g. wordpress) skip this and always use WebsitePageFrame.
   const registerOrientation = useCallback((src: string, w: number, h: number) => {
     setOrientations((prev) => {
       const next: Orientation = h > w * 1.1 ? "portrait" : "landscape";
@@ -164,9 +156,7 @@ export default function ProjectsSlider() {
             const activeOrientation = orientations[activeSrc] ?? "landscape";
             const hasMultipleImages = project.images.length > 1;
             const category = (project.category ?? "web") as ProjectCategory;
-            // Full-page frame only for the hero when it's actually showing
-            // the first image — not for every image in the project.
-            const isHeroFullPage = isFullPageImage(category, activeIdx);
+            const isFullPageSite = FULL_PAGE_CATEGORIES.includes(category);
 
             return (
               <SwiperSlide key={project.id}>
@@ -262,7 +252,7 @@ export default function ProjectsSlider() {
                     <div className="absolute sm:-inset-6 rounded-[2.5rem] bg-gradient-to-br from-[#B0202C]/10 via-[#B08D57]/10 to-[#B08D57]/5 blur-2xl opacity-70" />
 
                     <div className="relative w-full flex justify-center">
-                      {isHeroFullPage ? (
+                      {isFullPageSite ? (
                         <WebsitePageFrame
                           src={activeSrc}
                           alt={`${project.title} — screenshot ${activeIdx + 1}`}
@@ -286,12 +276,12 @@ export default function ProjectsSlider() {
 
                       {/* Platform badge */}
                       <span className="absolute -top-3 left-3 z-20 flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#2B2521]/90 border border-[#B08D57]/30 text-[10px] font-semibold uppercase tracking-widest text-white/80 shadow-lg">
-                        {isHeroFullPage || activeOrientation === "landscape" ? (
+                        {isFullPageSite || activeOrientation === "landscape" ? (
                           <Globe className="w-3 h-3" />
                         ) : (
                           <Smartphone className="w-3 h-3" />
                         )}
-                        {isHeroFullPage ? "WordPress" : activeOrientation === "portrait" ? "Mobile" : "Web"}
+                        {isFullPageSite ? "WordPress" : activeOrientation === "portrait" ? "Mobile" : "Web"}
                       </span>
 
                       {hasMultipleImages && (
@@ -313,7 +303,7 @@ export default function ProjectsSlider() {
                 {/* Full gallery */}
                 <ProjectGallery
                   project={project}
-                  category={category}
+                  isFullPageSite={isFullPageSite}
                   orientations={orientations}
                   registerOrientation={registerOrientation}
                   filter={galleryFilter[project.id] ?? "all"}
@@ -326,9 +316,8 @@ export default function ProjectsSlider() {
         </Swiper>
       )}
 
-      {/* Lightbox — width adapts to the image's real orientation; only the
-          first image of a full-page-category project gets the scrollable
-          full-page viewer, other images behave like any other project. */}
+      {/* Lightbox — width adapts to the image's real orientation; full-page
+          site screenshots get a scrollable viewer instead of being shrunk. */}
       {lightbox && (() => {
         const project = projects.find((p) => p.id === lightbox.projectId);
         if (!project) return null;
@@ -336,7 +325,7 @@ export default function ProjectsSlider() {
         const src = project.images[lightbox.index];
         const orientation = orientations[src] ?? "landscape";
         const category = (project.category ?? "web") as ProjectCategory;
-        const isFullPageImg = isFullPageImage(category, lightbox.index);
+        const isFullPageSite = FULL_PAGE_CATEGORIES.includes(category);
         const goTo = (next: number) => setLightbox({ projectId: project.id, index: (next + total) % total });
 
         return (
@@ -354,7 +343,7 @@ export default function ProjectsSlider() {
 
             <div
               className={`relative flex items-center justify-center ${
-                isFullPageImg
+                isFullPageSite
                   ? "h-[85vh] max-w-3xl w-full"
                   : orientation === "portrait"
                   ? "h-[85vh] max-w-sm w-full"
@@ -362,7 +351,7 @@ export default function ProjectsSlider() {
               }`}
               onClick={(e) => e.stopPropagation()}
             >
-              {isFullPageImg ? (
+              {isFullPageSite ? (
                 // Scrollable viewer: the image keeps its natural width/height
                 // ratio and the user scrolls the frame, like a real webpage.
                 <div className="h-full w-full overflow-y-auto rounded-lg shadow-2xl bg-white">
@@ -427,7 +416,7 @@ export default function ProjectsSlider() {
 
 function ProjectGallery({
   project,
-  category,
+  isFullPageSite,
   orientations,
   registerOrientation,
   filter,
@@ -435,7 +424,7 @@ function ProjectGallery({
   onOpen,
 }: {
   project: { id: string; title: string; images: string[] };
-  category: ProjectCategory;
+  isFullPageSite: boolean;
   orientations: Record<string, Orientation>;
   registerOrientation: (src: string, w: number, h: number) => void;
   filter: GalleryFilter;
@@ -456,6 +445,7 @@ function ProjectGallery({
   const visible = project.images
     .map((src, i) => ({ src, i }))
     .filter(({ src }) => {
+      if (isFullPageSite) return true; // no web/mobile split for full-page sites
       if (filter === "all") return true;
       return orientations[src] === filter;
     });
@@ -476,7 +466,7 @@ function ProjectGallery({
           <span className="hidden sm:block h-px w-16 bg-gradient-to-r from-[#B08D57]/30 to-transparent" />
         </div>
 
-        {project.images.length > 1 && (
+        {!isFullPageSite && project.images.length > 1 && (
           <div className="flex items-center gap-1.5 p-1 rounded-full bg-white/50 border border-[#B08D57]/25">
             {filters
               .filter((f) => f.key === "all" || f.count > 0)
@@ -501,9 +491,6 @@ function ProjectGallery({
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
         {visible.map(({ src, i }) => {
           const orientation = orientations[src];
-          // Only the first image of a full-page-category project (the
-          // cover screenshot) gets the "full webpage" thumbnail treatment.
-          const isFullPage = isFullPageImage(category, i);
           return (
             <button
               key={src + i}
@@ -520,7 +507,7 @@ function ProjectGallery({
                   registerOrientation(src, e.currentTarget.naturalWidth, e.currentTarget.naturalHeight)
                 }
                 className={`w-full h-full transition-transform duration-500 group-hover:scale-[1.06] ${
-                  isFullPage
+                  isFullPageSite
                     ? "object-cover object-top" // show the top/header of the page, not a random middle slice
                     : orientation === "portrait"
                     ? "object-contain bg-[#F1ECE2] p-3"
@@ -535,9 +522,9 @@ function ProjectGallery({
               </span>
 
               {/* Orientation chip */}
-              {(isFullPage || orientation) && (
+              {(isFullPageSite || orientation) && (
                 <span className="absolute top-2 left-2 flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#2B2521]/60 backdrop-blur-sm text-[9px] font-semibold uppercase tracking-wider text-white/80">
-                  {isFullPage || orientation === "landscape" ? (
+                  {isFullPageSite || orientation === "landscape" ? (
                     <Globe className="w-2.5 h-2.5" />
                   ) : (
                     <Smartphone className="w-2.5 h-2.5" />
