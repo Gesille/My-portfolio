@@ -84,7 +84,7 @@ const ServicesData = [
     title: "WordPress Development",
     desc: "Custom themes, plugins, and full site builds on WordPress.",
     icon: SiWordpress,
-    stack: ["WordPress", "WooCommerce"],
+  stack: ["WordPress", "WooCommerce","PHP","HTML","CSS","JavaScript","Google Analytics","GoDaddy","Elementor","Yoast SEO","etc."],
   },
 ];
 
