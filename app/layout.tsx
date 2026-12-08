@@ -1,44 +1,53 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono, Sora, Unbounded } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
-import Nav from "./Nav";
+import Nav from "@/components/Nav";
+import Footer from "@/components/Footer";
+import { profile } from "@/data/profile";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const sora =Sora({
+// Fonts are self-hosted in app/fonts (fast, private, work offline)
+const sora = localFont({
+  src: "./fonts/Sora-Variable.woff2",
   variable: "--font-sora",
-  subsets: ["latin"],
+  weight: "100 800",
+  display: "swap",
 });
-// 
+const bodoni = localFont({
+  src: [
+    { path: "./fonts/BodoniModa-Variable.woff2", weight: "400 900", style: "normal" },
+    { path: "./fonts/BodoniModa-Italic-Variable.woff2", weight: "400 900", style: "italic" },
+  ],
+  variable: "--font-bodoni",
+  display: "swap",
+});
+const unbounded = localFont({
+  src: "./fonts/Unbounded-Variable.woff2",
+  variable: "--font-unbounded",
+  weight: "200 900",
+  display: "swap",
+});
+
 export const metadata: Metadata = {
-  title: "GisellePortfolio",
-  description: "Personal Portfolio ",
+  title: {
+    default: `${profile.name} — ${profile.tagline}`,
+    template: `%s · ${profile.name}`,
+  },
+  description: profile.intro,
+  openGraph: {
+    title: `${profile.name} — ${profile.tagline}`,
+    description: profile.intro,
+    images: [profile.photo],
+    type: "website",
+  },
 };
 
-const unbounded = Unbounded({
-  variable: "--font-unbounded",
-  subsets: ["latin"],
-});
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
-
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en">
-      <body
-        className={`${geistSans.variable} ${geistMono.variable} ${unbounded.variable} ${sora.variable}`}
-      >
+    <html lang="en" className={`${sora.variable} ${bodoni.variable} ${unbounded.variable}`}>
+      <body className="font-sans">
         <Nav />
-        {children}
+        <main>{children}</main>
+        <Footer />
       </body>
     </html>
   );

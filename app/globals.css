@@ -1,52 +1,126 @@
 @import "tailwindcss";
-@import "swiper/css";
-@import "swiper/css/navigation";
-@import "bootstrap-icons/font/bootstrap-icons.css";
-@import "remixicon/fonts/remixicon.css";
 
-:root {
-  --primary-color: #FC4100 !important;
-  --primary-light-1: #FC410010;
-  --primary-light-2: #FC410010;
-  --hero-image-from: #f8b4741a;
-  --hero-image-to: #ff4c1f0c;
-  --black-color: #000;
-  --white-color: #fff;
-  --text-color: #32455e;
-  --transition-regular: 0.3s;
-  --transition-slow: 0.6s;
+/* ───────────── Design tokens ─────────────
+   Your original palette: ivory, ink, burgundy and gold.
+   Change a color here and the whole site updates. */
+@theme {
+  --color-paper: #faf7f2;    /* page background (ivory) */
+  --color-paper-2: #f1ece2;  /* alternate section background */
+  --color-card: #fffdf9;     /* cards */
+  --color-line: #e3d9c8;     /* hairline borders (soft gold) */
+  --color-ink: #2b2521;      /* headings & main text */
+  --color-body: #4a4238;     /* paragraph text */
+  --color-muted: #8a7e6e;    /* small labels */
+  --color-accent: #b0202c;   /* burgundy */
+  --color-accent-dark: #8f1a23;
+  --color-gold: #b08d57;     /* gold details */
+  --color-sea: #2f7d5b;      /* "live" green */
 }
 
-/* Font Family */
-@layer utilities {
-  .font-sora {
-    font-family: var(--font-sora), sans-serif;
-  }
-  .font-unbounded {
-    font-family: var(--font-unbounded), cursive;
-  }
+@theme inline {
+  --font-sans: var(--font-sora), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-bodoni), "Bodoni 72", Didot, Georgia, serif;
+  --font-logo: var(--font-unbounded), var(--font-sora), sans-serif;
 }
 
-html, body {
-  margin: 0;
-  padding: 0;
-  min-height: 100%;
-  font-family: 'Sora', sans-serif;
-  color: #fff;
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--color-paper);
+  color: var(--color-ink);
+  -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
-
-  background: #000000; /* لون الخلفية أسود */
 }
 
-@keyframes gradientShift {
-  0% { background-position: 0% 50%; }
-  50% { background-position: 100% 50%; }
-  100% { background-position: 0% 50%; }
+::selection {
+  background: var(--color-accent);
+  color: var(--color-paper);
 }
 
-@media (max-width:991px){
-  body{
-    overflow-x: hidden !important;
-    overflow-y: scrol !important;
+@layer components {
+  .container-x {
+    @apply mx-auto w-full max-w-[1200px] px-5 sm:px-8;
   }
+  /* Small uppercase label above headings */
+  .eyebrow {
+    @apply inline-block text-[11px] font-medium uppercase tracking-[0.4em] text-muted;
+  }
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-full bg-accent px-7 py-3.5 text-sm font-semibold tracking-wide text-paper shadow-md shadow-accent/15 transition duration-300 hover:-translate-y-0.5 hover:bg-accent-dark;
+  }
+  .btn-ghost {
+    @apply inline-flex items-center justify-center gap-2 border border-ink px-7 py-3.5 text-xs font-medium uppercase tracking-[0.2em] text-ink transition duration-300 hover:border-accent hover:bg-accent hover:text-paper;
+  }
+  .chip {
+    @apply rounded-full border border-line bg-paper px-3 py-1 text-xs text-body;
+  }
+  .card {
+    @apply border border-line bg-card;
+  }
+}
+
+/* Gold ornamental rule used under headings */
+.rule {
+  display: block;
+  width: 64px;
+  height: 1.5px;
+  background: var(--color-accent);
+}
+
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+.animate-marquee {
+  animation: marquee 40s linear infinite;
+}
+.animate-marquee:hover {
+  animation-play-state: paused;
+}
+
+/* Letter-by-letter name reveal (from your original hero) */
+@keyframes letterIn {
+  from {
+    opacity: 0;
+    transform: translateY(60%) rotateX(-40deg);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.animate-letter {
+  display: inline-block;
+  animation: letterIn 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+  transform-origin: bottom center;
+}
+
+/* Flourish draws itself in */
+.flourish-path {
+  stroke-dasharray: 260;
+  stroke-dashoffset: 260;
+  animation: draw 1.4s cubic-bezier(0.65, 0, 0.35, 1) 0.6s forwards;
+}
+@keyframes draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes scrollLine {
+  0% { transform: translateY(-100%); opacity: 0; }
+  25%, 75% { opacity: 1; }
+  100% { transform: translateY(200%); opacity: 0; }
+}
+.animate-scroll-line {
+  animation: scrollLine 1.9s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .animate-marquee, .animate-letter, .animate-scroll-line { animation: none; }
+  .flourish-path { animation: none; stroke-dashoffset: 0; }
 }
